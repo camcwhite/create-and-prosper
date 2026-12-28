@@ -2,7 +2,7 @@
 
 ## 1.1.0
 
-First release of the Create: Reloaded fork, based on Minting - Custom Coins 1.0.0 by brooke-ec.
+First release of the Create and Prosper fork, based on Minting - Custom Coins 1.0.0 by brooke-ec.
 
 ### Added
 - Coins are minted by a Mechanical Press, a Deployer holding a striking die, then a second Mechanical Press.

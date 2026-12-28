@@ -1,4 +1,4 @@
-# Create: Reloaded
+# Create and Prosper
 
 A Minecraft 1.21.1 / NeoForge modpack built around Create, and the custom mods made for it.
 

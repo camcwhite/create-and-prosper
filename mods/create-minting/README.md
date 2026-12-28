@@ -3,7 +3,7 @@
 </p>
 
 **Create: Minting** lets players mint coins with **completely custom designs** on a [Create](https://modrinth.com/mod/create) production line.
-It is a fork of [Minting - Custom Coins](https://github.com/brooke-ec/minting) by brooke-ec, made for the Create: Reloaded modpack.
+It is a fork of [Minting - Custom Coins](https://github.com/brooke-ec/minting) by brooke-ec, made for the Create and Prosper modpack.
 
 ## Engraving a die
 
