@@ -9,10 +9,12 @@
 - **CC: Tweaked** `1.120.2` + optional **CC SmartCard** (future digital banking layer)
 
 > **Status:** Implemented in `mods/create-minting` 1.1.0. Findings from the build:
-> - NeoForge minimum raised to 21.1.268, which Create Deco 2.2.0 requires.
+> - NeoForge minimum raised to 21.1.268, which is what the pack runs.
+> - `minting:minter` holds the engraver's account id and name instead of just the username described below. Only the id counts when comparing items.
 > - Create Deco presses the same nuggets into its own coins. The mod disables those five recipes.
 > - The section 4.1 dupe could not be reproduced: upstream's logic conserves items for every click type tested. It was rewritten more simply anyway.
-> - Tested with stand-in items for steel. Still to be checked with TFMG `1.3.3a-community` installed.
+> - Tested in game with TFMG `1.3.3a-community`, Create Deco `2.1.3` and CC: Tweaked `1.120.2`.
+> - Create Big Cannons tags its steel scrap as `#c:nuggets/steel`, so steel scrap can be minted into steel coins too.
 
 ---
 

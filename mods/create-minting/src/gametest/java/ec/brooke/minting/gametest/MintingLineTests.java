@@ -6,11 +6,13 @@ import com.simibubi.create.content.kinetics.base.DirectionalKineticBlock;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.deployer.DeployerBlockEntity;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
+import ec.brooke.minting.Minting;
 import ec.brooke.minting.data.Bitmap;
 import ec.brooke.minting.data.MintingRegistries;
 import ec.brooke.minting.items.MintingItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -25,6 +27,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -54,7 +57,10 @@ public class MintingLineTests {
                 .getOrThrow(TestItems.material(material)).ingredient().getItems();
         helper.assertTrue(nuggets.length > 0 && !nuggets[0].is(net.minecraft.world.item.Items.BARRIER), "no nugget for " + material);
 
-        helper.runAfterDelay(10, () -> insert(helper, BLANKING, nuggets[0].copyWithCount(COUNT)));
+        // prefer the real steel nugget over the stand-in
+        ItemStack nugget = Arrays.stream(nuggets).filter(stack -> BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("tfmg")).findFirst().orElse(nuggets[0]);
+        Minting.LOGGER.info("Minting {} from {}", material, nugget.getItem());
+        helper.runAfterDelay(10, () -> insert(helper, BLANKING, nugget.copyWithCount(COUNT)));
         helper.onEachTick(() -> {
             move(helper, BLANKING, MintingItems.PLANCHET.get(), IMPRINTING);
             move(helper, IMPRINTING, MintingItems.IMPRINTED_PLANCHET.get(), STRIKING);

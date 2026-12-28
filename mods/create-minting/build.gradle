@@ -131,6 +131,8 @@ dependencies {
     implementation "maven.modrinth:create:${create_modrinth_version}"
     localRuntime "maven.modrinth:create-deco:${create_deco_modrinth_version}"
     localRuntime "maven.modrinth:cc-tweaked:${cc_tweaked_modrinth_version}"
+    // Mods that aren't on a maven, such as TFMG Community Edition. Put their jars in libs, which git ignores
+    localRuntime fileTree(dir: 'libs', include: '*.jar')
     gametestCompileOnly "maven.modrinth:cc-tweaked:${cc_tweaked_modrinth_version}"
     compileOnly("com.tterrag.registrate:Registrate:${registrate_version}") { transitive = false }
     compileOnly("net.createmod.ponder:ponder-neoforge:${ponder_version}") { transitive = false }

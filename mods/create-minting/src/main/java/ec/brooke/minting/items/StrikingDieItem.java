@@ -25,7 +25,7 @@ public class StrikingDieItem extends Item {
             @NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag tooltipFlag
     ) {
         if (isSigned(stack)) {
-            tooltip.add(Component.translatableEscape("item.minting.striking_die.minter", stack.get(MintingComponents.MINTER))
+            tooltip.add(Component.translatableEscape("item.minting.striking_die.minter", stack.get(MintingComponents.MINTER).name())
                     .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
             tooltip.add(Component.translatable("item.minting.striking_die.ready").withStyle(ChatFormatting.GOLD));
         } else tooltip.add(Component.translatable("item.minting.striking_die.unsigned").withStyle(ChatFormatting.RED));

@@ -5,6 +5,7 @@ A Minecraft 1.21.1 / NeoForge modpack built around Create, and the custom mods m
 | Path | What it is | License |
 |---|---|---|
 | `mods/create-minting` | Player-made currency on a Create production line, forked from [Minting](https://github.com/brooke-ec/minting) | MIT |
+| `pack` | Mod list, configs and other pack data | |
 | `docs/specs` | Design specs for each mod | |
 
 Each directory in `mods/` builds independently and keeps its own license, version and changelog. Don't copy code between
@@ -21,6 +22,9 @@ export JAVA_HOME=~/.jdks/temurin-21   # wherever your JDK 21 is
 ./gradlew runGameTestServer    # in-game tests
 ./gradlew runClient            # play with the mod
 ```
+
+TFMG Community Edition isn't on a maven. To develop and test with it, put its jar in `mods/create-minting/libs`, which git
+ignores. Without it, the tests use stand-in items for steel.
 
 ## Working on several mods at once
 

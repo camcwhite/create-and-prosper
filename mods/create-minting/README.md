@@ -8,7 +8,7 @@ It is a fork of [Minting - Custom Coins](https://github.com/brooke-ec/minting) b
 ## Engraving a die
 
 Put a steel ingot (`#c:ingots/steel`) into an engraving table and draw a design on the 10x10 grid. Pixels are subtracted with left click and added with
-right click. The striking die is signed with your name, and engraving an existing die again replaces its signature.
+right click. The striking die is signed with your account, and engraving an existing die again replaces its signature.
 
 <p>
     <img alt="the engraving table" width="80" src="images/engraving_table.png">

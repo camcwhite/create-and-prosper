@@ -3,6 +3,7 @@ package ec.brooke.minting.items;
 import ec.brooke.minting.data.CoinMaterial;
 import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
+import ec.brooke.minting.items.components.Signature;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -38,8 +39,8 @@ public class PlanchetItem extends Item {
     public void appendHoverText(
             @NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag tooltipFlag
     ) {
-        @Nullable String minter = stack.get(MintingComponents.MINTER);
-        if (minter != null) tooltip.add(Component.translatableEscape("item.minting.striking_die.minter", minter)
+        @Nullable Signature minter = stack.get(MintingComponents.MINTER);
+        if (minter != null) tooltip.add(Component.translatableEscape("item.minting.striking_die.minter", minter.name())
                 .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
     }
 }

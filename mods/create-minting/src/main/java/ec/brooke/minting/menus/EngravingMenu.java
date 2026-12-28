@@ -4,6 +4,7 @@ import ec.brooke.minting.blocks.MintingBlocks;
 import ec.brooke.minting.data.Bitmap;
 import ec.brooke.minting.items.MintingItems;
 import ec.brooke.minting.items.components.MintingComponents;
+import ec.brooke.minting.items.components.Signature;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -74,7 +75,7 @@ public class EngravingMenu extends ItemCombinerMenu {
             result.setCount(input.getCount());
             result.set(MintingComponents.DIE_SHAPE, this.bitmap);
             // always sign as whoever is engraving, so a stolen die can't be altered under its owner's name
-            result.set(MintingComponents.MINTER, player.getGameProfile().getName());
+            result.set(MintingComponents.MINTER, Signature.of(player.getGameProfile()));
             this.resultSlots.setItem(OUTPUT_SLOT, result);
         } else {
             this.resultSlots.setItem(OUTPUT_SLOT, ItemStack.EMPTY);

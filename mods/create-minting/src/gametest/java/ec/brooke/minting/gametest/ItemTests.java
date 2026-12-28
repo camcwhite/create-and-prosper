@@ -7,11 +7,15 @@ import dan200.computercraft.api.detail.VanillaDetailRegistries;
 import ec.brooke.minting.data.Bitmap;
 import ec.brooke.minting.items.MintingItems;
 import ec.brooke.minting.items.components.MintingComponents;
+import ec.brooke.minting.items.components.Signature;
 import ec.brooke.minting.menus.EngravingMenu;
 import io.netty.buffer.Unpooled;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
@@ -29,12 +33,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import java.util.List;
+import java.util.UUID;
 
 @EventBusSubscriber(modid = MintingGameTests.MODID)
 @GameTestHolder(MintingGameTests.MODID)
 @PrefixGameTestTemplate(false)
 public class ItemTests {
-    private static final Item STEEL = Items.ECHO_SHARD; // stands in for #c:ingots/steel
+    /** Steel from TFMG if its jar is in libs, otherwise the stand-in from the test tags */
+    private static final Item STEEL = BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("tfmg:steel_ingot")).orElse(Items.ECHO_SHARD);
 
     @GameTest(template = "empty")
     public static void engravingSignsDie(GameTestHelper helper) {
@@ -130,17 +136,41 @@ public class ItemTests {
     }
 
     @GameTest(template = "empty")
-    public static void counterfeitsAreDistinguishable(GameTestHelper helper) {
-        ItemStack genuine = TestItems.coin("gold", TestItems.design(), "Alice"), fake = TestItems.coin("gold", TestItems.design(), "Mallory");
-        helper.assertFalse(ItemStack.isSameItemSameComponents(genuine, fake), "coins from different minters must not stack");
+    public static void onlyTheAccountIdentifiesAMinter(GameTestHelper helper) {
+        UUID alice = UUID.randomUUID(), mallory = UUID.randomUUID();
+        ItemStack genuine = signedCoin(alice, "Alice"), renamed = signedCoin(alice, "Alice2");
+        ItemStack fake = signedCoin(mallory, "Mallory"), stolenName = signedCoin(mallory, "Alice");
 
         ItemStack filter = AllItems.FILTER.asStack();
         filter.set(AllDataComponents.FILTER_ITEMS, ItemContainerContents.fromItems(List.of(genuine)));
         filter.set(AllDataComponents.FILTER_ITEMS_RESPECT_NBT, true);
         FilterItemStack test = FilterItemStack.of(filter);
-        helper.assertTrue(test.test(helper.getLevel(), genuine), "filter should accept genuine coin");
-        helper.assertFalse(test.test(helper.getLevel(), fake), "filter should reject counterfeit");
+
+        for (ItemStack coin : List.of(genuine, renamed)) {
+            helper.assertTrue(ItemStack.isSameItemSameComponents(genuine, coin), "coins from one account must stack");
+            helper.assertTrue(test.test(helper.getLevel(), coin), "filter should accept genuine coins");
+        }
+        for (ItemStack coin : List.of(fake, stolenName)) {
+            helper.assertFalse(ItemStack.isSameItemSameComponents(genuine, coin), "coins from different accounts must not stack");
+            helper.assertFalse(test.test(helper.getLevel(), coin), "filter should reject counterfeits");
+        }
         helper.succeed();
+    }
+
+    /** The signature has to survive being written to disk */
+    @GameTest(template = "empty")
+    public static void coinsSaveAndLoad(GameTestHelper helper) {
+        ItemStack coin = TestItems.coin("steel", TestItems.design(), "Alice");
+        ItemStack loaded = ItemStack.parseOptional(helper.getLevel().registryAccess(), (CompoundTag) coin.save(helper.getLevel().registryAccess()));
+        helper.assertTrue(ItemStack.matches(coin, loaded), "coin changed when saved");
+        helper.assertValueEqual(loaded.get(MintingComponents.MINTER).name(), "Alice", "minter name");
+        helper.succeed();
+    }
+
+    private static ItemStack signedCoin(UUID id, String name) {
+        ItemStack coin = TestItems.coin("gold", TestItems.design(), name);
+        coin.set(MintingComponents.MINTER, new Signature(id, name));
+        return coin;
     }
 
     @GameTest(template = "empty")

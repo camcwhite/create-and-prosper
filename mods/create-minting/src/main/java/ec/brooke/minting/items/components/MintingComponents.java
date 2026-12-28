@@ -1,13 +1,11 @@
 package ec.brooke.minting.items.components;
 
-import com.mojang.serialization.Codec;
 import ec.brooke.minting.Minting;
 import ec.brooke.minting.data.Bitmap;
 import ec.brooke.minting.data.CoinMaterial;
 import ec.brooke.minting.data.MintingRegistries;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -30,7 +28,7 @@ public class MintingComponents {
                     .networkSynchronized(ResourceKey.streamCodec(MintingRegistries.COIN_MATERIAL))
     );
 
-    public static final Supplier<DataComponentType<String>> MINTER = COMPONENTS.registerComponentType("minter",
-            builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8)
+    public static final Supplier<DataComponentType<Signature>> MINTER = COMPONENTS.registerComponentType("minter",
+            builder -> builder.persistent(Signature.CODEC).networkSynchronized(Signature.STREAM_CODEC)
     );
 }

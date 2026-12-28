@@ -7,6 +7,7 @@ import ec.brooke.minting.data.MintingRegistries;
 import ec.brooke.minting.items.MintingItems;
 import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
+import ec.brooke.minting.items.components.Signature;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -28,10 +29,15 @@ final class TestItems {
         return ResourceKey.create(MintingRegistries.COIN_MATERIAL, ResourceLocation.fromNamespaceAndPath("minting", name));
     }
 
+    /** Each name gets its own account */
+    static Signature signature(String name) {
+        return new Signature(UUID.nameUUIDFromBytes(name.getBytes()), name);
+    }
+
     static ItemStack die(Bitmap shape, String minter) {
         ItemStack die = MintingItems.STRIKING_DIE.toStack();
         if (shape != null) die.set(MintingComponents.DIE_SHAPE, shape);
-        if (minter != null) die.set(MintingComponents.MINTER, minter);
+        if (minter != null) die.set(MintingComponents.MINTER, signature(minter));
         return die;
     }
 
@@ -44,12 +50,12 @@ final class TestItems {
     static ItemStack coin(String material, Bitmap shape, String minter) {
         ItemStack coin = MintingItems.COIN.toStack();
         coin.set(MintingComponents.COIN_DESIGN, new CoinDesign(material(material), shape));
-        coin.set(MintingComponents.MINTER, minter);
+        coin.set(MintingComponents.MINTER, signature(minter));
         return coin;
     }
 
     static ServerPlayer player(GameTestHelper helper, String name) {
-        return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name));
+        return new FakePlayer(helper.getLevel(), new GameProfile(signature(name).id(), name));
     }
 
     private TestItems() {
