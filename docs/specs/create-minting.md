@@ -1,14 +1,18 @@
 # Technical Specification: Create: Minting (Fork of Minting - Custom Coins)
 
 **Upstream Base:** `Minting - Custom Coins` v`1.0.0` by `brooke-ec` (MIT License, Modrinth `byCUqseH`, inspected in `/workspace/minting-eval/`)  
-**Target Platform:** Minecraft `1.21.1`, NeoForge `[21.1.265,)`  
+**Target Platform:** Minecraft `1.21.1`, NeoForge `[21.1.268,)`  
 **Target Mod Stack:**
 - **Create** `6.0.10` (required — Mechanical Press, Deployer, belts, Sequenced Assembly)
 - **Create: The Factory Must Grow (TFMG)** `1.3.3a-community` (provides `tfmg:steel_ingot` / `#c:ingots/steel` and `tfmg:steel_nugget` / `#c:nuggets/steel`)
 - **Create Deco** (provides `createdeco:netherite_nugget` / `#c:nuggets/netherite`)
 - **CC: Tweaked** `1.120.2` + optional **CC SmartCard** (future digital banking layer)
 
-> **Status:** Spec-only. No fork source code has been modified or built yet.
+> **Status:** Implemented in `mods/create-minting` 1.1.0. Findings from the build:
+> - NeoForge minimum raised to 21.1.268, which Create Deco 2.2.0 requires.
+> - Create Deco presses the same nuggets into its own coins. The mod disables those five recipes.
+> - The section 4.1 dupe could not be reproduced: upstream's logic conserves items for every click type tested. It was rewritten more simply anyway.
+> - Tested with stand-in items for steel. Still to be checked with TFMG `1.3.3a-community` installed.
 
 ---
 
@@ -121,9 +125,9 @@ All six materials use common `#c:nuggets/*` tags and remain extensible via datap
 ---
 
 ## 6. Verification Checklist (When Building)
-- [ ] Engraving a `#c:ingots/steel` ingot produces a `minting:striking_die` with both `minting:shape` and `minting:minter` set to the engraver's username.
-- [ ] Re-engraving another player's die overwrites `minting:minter` with the new engraver's username.
-- [ ] Full 3-step Create belt line (Mechanical Press → Deployer with Signed Die → Mechanical Press) converts all 6 nugget types into custom-rendered coins with the Die's `shape` and `minter`, without consuming the Die.
-- [ ] Two coins with identical 10×10 designs from different engravers do **not** stack, and a Create List Filter (Respect Data ON) accepts only the genuine minter's coin.
-- [ ] Partial pickups and shift-clicks in `EngravingMenu` neither dupe nor void items.
-- [ ] Dedicated server safely runs ComputerCraft `getItemDetail()` on a `minting:coin` with zero client-class errors.
+- [x] Engraving a `#c:ingots/steel` ingot produces a `minting:striking_die` with both `minting:shape` and `minting:minter` set to the engraver's username.
+- [x] Re-engraving another player's die overwrites `minting:minter` with the new engraver's username.
+- [x] Full 3-step Create belt line (Mechanical Press → Deployer with Signed Die → Mechanical Press) converts all 6 nugget types into custom-rendered coins with the Die's `shape` and `minter`, without consuming the Die.
+- [x] Two coins with identical 10×10 designs from different engravers do **not** stack, and a Create List Filter (Respect Data ON) accepts only the genuine minter's coin.
+- [x] Partial pickups and shift-clicks in `EngravingMenu` neither dupe nor void items.
+- [x] Dedicated server safely runs ComputerCraft `getItemDetail()` on a `minting:coin` with zero client-class errors.

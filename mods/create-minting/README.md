@@ -2,42 +2,45 @@
     <img alt="the minting logo" width="500" src="src/main/resources/logo.png">
 </p>
 
-Minting - Custom Coins is a Minecraft currency mod that allows players to create coins with **completely custom designs**! The mod also includes anti-forgery
-mechanisms to secure player created currencies for your SMP!
+**Create: Minting** lets players mint coins with **completely custom designs** on a [Create](https://modrinth.com/mod/create) production line.
+It is a fork of [Minting - Custom Coins](https://github.com/brooke-ec/minting) by brooke-ec, made for the Create: Reloaded modpack.
 
-## Designing
+## Engraving a die
 
-A coin design can be created using the engraving table, which can be written to a striking die using a netherite ingot. The engraving table presents the player
-with a 10x10 grid to draw their coin. Pixels can be subtracted with left click, and added with right click.
+Put a steel ingot (`#c:ingots/steel`) into an engraving table and draw a design on the 10x10 grid. Pixels are subtracted with left click and added with
+right click. The striking die is signed with your name, and engraving an existing die again replaces its signature.
 
 <p>
     <img alt="the engraving table" width="80" src="images/engraving_table.png">
     <img alt="a striking die" width="80" src="images/striking_die.png">
 </p>
 
+**Guard your dies.** They never wear out, and anyone holding one can mint coins in your name.
+
 ## Minting
 
-Coins can then be created by combining a striking die with a nugget in a coining press. The resulting coin will have the design of the striking die, and will be
-unique to the player who created it. This means that forgeries won't stack with the original, making automatic vending machines possible!
+1. A **Mechanical Press** flattens a nugget into a planchet.
+2. A **Deployer** holding the signed die imprints the planchet. The die is not used up.
+3. A second **Mechanical Press** strikes the imprinted planchet into a coin.
 
-<p>
-    <img alt="the engraving table" width="80" src="images/coining_press.png">
-    <img alt="a striking die" width="200" src="images/coin_item.png">
-</p>
+Coins carry the design and the signature, so forgeries don't stack with the original and a Create List Filter with *Respect Data* rejects them.
 
-By default, there are four coin material types representing the four metals in vanilla Minecraft. Each can be minted using their corresponding nugget.
+Copper, iron, gold, brass, steel and netherite coins are included. Steel and netherite nuggets have to come from another mod, such as
+TFMG and Create Deco.
 
-<table>
-    <tr><th>Copper</th><th>Iron</th><th>Gold</th><th>Netherite</th></tr>
-    <tr>
-        <td><img alt="copper coin" width="80" src="images/copper_coin.png"></td>
-        <td><img alt="iron coin" width="80" src="images/iron_coin.png"></td>
-        <td><img alt="gold coin" width="80" src="images/gold_coin.png"></td>
-        <td><img alt="netherite coin" width="80" src="images/netherite_coin.png"></td>
-    </tr>
-</table>
+## Adding materials
 
-## Customisation
+Add `data/<namespace>/minting/material/<name>.json` to a data pack. The first pressing recipe is generated from it, and nothing else is required:
 
-Much like the coins themselves, this mod can be easily extended using [data packs](https://minecraft.wiki/w/Data_pack).
-See [the wiki for more information](https://github.com/brooke-ec/minting/wiki/Data-Pack-Customisation).
+```json
+{
+  "name": { "translate": "item.example.coin.zinc" },
+  "ingredient": { "tag": "c:nuggets/zinc" },
+  "texture": "example:item/coin/zinc",
+  "light": 15527148,
+  "dark": 5069144
+}
+```
+
+If another mod already presses the same nugget into something, disable that recipe, or it may be used instead.
+See `data/createdeco/recipe/pressing/coins` in this mod for examples.
