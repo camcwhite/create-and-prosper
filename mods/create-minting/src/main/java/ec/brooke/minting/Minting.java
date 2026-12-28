@@ -11,6 +11,7 @@ import static ec.brooke.minting.blocks.MintingBlocks.BLOCK_CODECS;
 import static ec.brooke.minting.items.MintingItems.ITEMS;
 import static ec.brooke.minting.items.components.MintingComponents.COMPONENTS;
 import static ec.brooke.minting.menus.MintingMenus.MENUS;
+import static ec.brooke.minting.recipes.MintingRecipes.SERIALIZERS;
 
 @Mod(Minting.MODID)
 public class Minting {
@@ -24,5 +25,6 @@ public class Minting {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         MENUS.register(modEventBus);
+        SERIALIZERS.register(modEventBus);
     }
 }

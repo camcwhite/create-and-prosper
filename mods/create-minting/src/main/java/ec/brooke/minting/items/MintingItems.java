@@ -19,26 +19,18 @@ public class MintingItems {
             MintingBlocks.ENGRAVING_TABLE
     );
 
-    public static final DeferredItem<BlockItem> COINING_PRESS = ITEMS.registerSimpleBlockItem("coining_press",
-            MintingBlocks.COINING_PRESS
-    );
+    public static final DeferredItem<Item> STRIKING_DIE = ITEMS.register("striking_die", () -> new StrikingDieItem(new Item.Properties()));
 
-    public static final DeferredItem<Item> STRIKING_DIE = ITEMS.registerSimpleItem("striking_die");
+    public static final DeferredItem<Item> PLANCHET = ITEMS.register("planchet", () -> new PlanchetItem(new Item.Properties().fireResistant()));
+
+    public static final DeferredItem<Item> IMPRINTED_PLANCHET = ITEMS.register("imprinted_planchet", () -> new PlanchetItem(new Item.Properties().fireResistant()));
 
     public static final DeferredItem<Item> COIN = ITEMS.register("coin", () -> new CoinItem(new Item.Properties().fireResistant()));
-
-    public static final DeferredItem<Item> COPPER_NUGGET = ITEMS.registerSimpleItem("copper_nugget");
-
-    public static final DeferredItem<Item> NETHERITE_NUGGET = ITEMS.registerSimpleItem("netherite_nugget");
 
     @SubscribeEvent
     public static void addCreativeTabs(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
             event.accept(ENGRAVING_TABLE);
-            event.accept(COINING_PRESS);
-        } else if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) {
-            event.accept(NETHERITE_NUGGET);
-            event.accept(COPPER_NUGGET);
         }
     }
 }

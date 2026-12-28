@@ -2,12 +2,8 @@
   "block.minting.engraving_table": "Engraving Table",
   "menu.title.minting.engraving": "Engrave Die",
   "item.minting.striking_die": "Striking Die",
-  "block.minting.coining_press": "Coining Press",
-  "menu.title.minting.coining": "Mint Coins",
   "item.minting.coin.minter": "Minted by %s",
   "item.minting.coin": "Minted Coin",
-  "item.minting.copper_nugget": "Copper Nugget",
-  "item.minting.netherite_nugget": "Netherite Nugget",
   "item.minting.coin.unknown": "Unknown Coin",
   "item.minting.coin.gold": "Gold Coin",
   "item.minting.coin.iron": "Iron Coin",
@@ -22,5 +18,14 @@
   "command.minting.modify.material.success": "Coin's material updated to \"%s\"",
   "command.minting.modify.minter.success": "Coin's minted by label updated to \"%s\"",
   "command.minting.modify.dieify.success": "The coin was successfully turned into a die",
-  "command.minting.not_coin": "The item you are holding is not a coin"
+  "command.minting.not_coin": "The item you are holding is not a coin",
+  "item.minting.coin.brass": "Brass Coin",
+  "item.minting.coin.steel": "Steel Coin",
+  "item.minting.striking_die.minter": "Signed by %s",
+  "item.minting.striking_die.ready": "Ready for a Deployer",
+  "item.minting.striking_die.unsigned": "Unsigned - engrave it at an Engraving Table",
+  "item.minting.planchet": "Coin Planchet",
+  "item.minting.planchet.of": "%s Planchet",
+  "item.minting.imprinted_planchet": "Imprinted Planchet",
+  "item.minting.imprinted_planchet.of": "Imprinted %s Planchet"
 }

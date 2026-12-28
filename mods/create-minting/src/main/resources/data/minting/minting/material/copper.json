@@ -1,5 +1,5 @@
 {
-  "name": { "translate": "item.minting.coin.gold" },
+  "name": { "translate": "item.minting.coin.copper" },
   "ingredient": { "tag": "c:nuggets/copper" },
   "texture": "minting:item/coin/copper",
   "light": 16029312,

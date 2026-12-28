@@ -1,0 +1,13 @@
+{
+  "type": "minting:striking",
+  "ingredients": [
+    {
+      "item": "minting:imprinted_planchet"
+    }
+  ],
+  "results": [
+    {
+      "id": "minting:coin"
+    }
+  ]
+}

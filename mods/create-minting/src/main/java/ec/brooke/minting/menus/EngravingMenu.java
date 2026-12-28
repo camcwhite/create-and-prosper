@@ -46,9 +46,11 @@ public class EngravingMenu extends ItemCombinerMenu {
         stack.onCraftedBy(player.level(), player, stack.getCount());
         this.resultSlots.awardUsedRecipes(player, List.of(this.inputSlots.getItem(INPUT_SLOT)));
 
-        // I think there might be a bug here, because `stack` is different things depending on if quick move is used or not
-        if (inputSlots.getItem(INPUT_SLOT).getCount() == stack.getCount()) this.inputSlots.setItem(INPUT_SLOT, ItemStack.EMPTY);
-        else inputSlots.getItem(INPUT_SLOT).setCount(stack.getCount()); // quick move path (hopefully)
+        // `stack` is the taken items on a normal click but the *remainder* on a quick move, so it can't be used to work
+        // out how much input was spent. Input and output are always 1:1, so whatever is left in the output is unspent.
+        ItemStack input = inputSlots.getItem(INPUT_SLOT);
+        int unspent = resultSlots.getItem(OUTPUT_SLOT).getCount();
+        this.inputSlots.setItem(INPUT_SLOT, unspent > 0 ? input.copyWithCount(unspent) : ItemStack.EMPTY);
 
         player.level().playSeededSound(null,
                 player.getX(), player.getY(),
@@ -71,6 +73,8 @@ public class EngravingMenu extends ItemCombinerMenu {
             ItemStack result = new ItemStack(MintingItems.STRIKING_DIE.get());
             result.setCount(input.getCount());
             result.set(MintingComponents.DIE_SHAPE, this.bitmap);
+            // always sign as whoever is engraving, so a stolen die can't be altered under its owner's name
+            result.set(MintingComponents.MINTER, player.getGameProfile().getName());
             this.resultSlots.setItem(OUTPUT_SLOT, result);
         } else {
             this.resultSlots.setItem(OUTPUT_SLOT, ItemStack.EMPTY);
@@ -96,7 +100,8 @@ public class EngravingMenu extends ItemCombinerMenu {
     }
 
     public void setBitmap(Bitmap bitmap) {
-        this.bitmap = bitmap;
+        // copied because singleplayer packets aren't serialized, so the screen would keep editing dies already taken
+        this.bitmap = bitmap.copy();
         this.createResult();
     }
 

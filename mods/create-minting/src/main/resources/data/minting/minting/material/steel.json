@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "item.minting.coin.steel"
+  },
+  "ingredient": {
+    "tag": "c:nuggets/steel"
+  },
+  "texture": "minting:item/coin/steel",
+  "light": 12963025,
+  "dark": 2435632
+}

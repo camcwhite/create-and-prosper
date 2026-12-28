@@ -34,9 +34,9 @@ import java.util.stream.Collectors;
 @EventBusSubscriber(value = Dist.CLIENT, modid = Minting.MODID)
 public class CoinCache {
     private static final int MAX_CAPACITY = 256;
-    private static final Map<CoinDesign, BakedModel> MODEL_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
+    private static final Map<Key, BakedModel> MODEL_CACHE = new LinkedHashMap<>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<CoinDesign, BakedModel> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<Key, BakedModel> eldest) {
             if (size() <= MAX_CAPACITY) return false;
             Minecraft.getInstance().getTextureManager().release(idOf(eldest.getKey()));
             return true;
@@ -45,6 +45,9 @@ public class CoinCache {
     private static final Map<CoinMaterial, NativeImage> MATERIAL_CACHE = new LinkedHashMap<>(16, 0.75f, true);
     private static NativeImage unknownMaterial;
     private static BakedModel template;
+
+    private record Key(CoinDesign design, CoinStyle style) {
+    }
 
     private CoinCache() {
     }
@@ -78,20 +81,21 @@ public class CoinCache {
         MODEL_CACHE.clear();
     }
 
-    public static synchronized @NotNull BakedModel getModel(CoinDesign design) {
-        BakedModel model = MODEL_CACHE.get(design);
+    public static synchronized @NotNull BakedModel getModel(CoinDesign design, CoinStyle style) {
+        Key key = new Key(design, style);
+        BakedModel model = MODEL_CACHE.get(key);
 
         if (model == null) {
-            NativeImage texture = CoinTexture.build(design);
-            model = CoinModel.build(idOf(design), texture, template);
-            MODEL_CACHE.put(design, model);
+            NativeImage texture = CoinTexture.build(design, style);
+            model = CoinModel.build(idOf(key), texture, template);
+            MODEL_CACHE.put(key, model);
         }
 
         return model;
     }
 
-    private static ResourceLocation idOf(CoinDesign design) {
-        return ResourceLocation.fromNamespaceAndPath(Minting.MODID, "coin/" + design.hashCode());
+    private static ResourceLocation idOf(Key key) {
+        return ResourceLocation.fromNamespaceAndPath(Minting.MODID, "coin/" + key.hashCode());
     }
 
     public static synchronized @NotNull NativeImage getMaterial(CoinMaterial material) {

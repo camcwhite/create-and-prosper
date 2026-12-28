@@ -1,10 +1,9 @@
 package ec.brooke.minting.items;
 
+import ec.brooke.minting.data.CoinMaterial;
 import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,9 +26,7 @@ public class CoinItem extends Item {
                 CoinDesign.DEFAULT
         );
 
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return super.getName(stack);
-        return design.material(level.registryAccess()).name();
+        return CoinMaterial.nameOf(design.materialKey()).orElseGet(() -> super.getName(stack));
     }
 
     @Override

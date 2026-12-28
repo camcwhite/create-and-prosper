@@ -1,0 +1,11 @@
+{
+  "name": {
+    "translate": "item.minting.coin.brass"
+  },
+  "ingredient": {
+    "tag": "c:nuggets/brass"
+  },
+  "texture": "minting:item/coin/brass",
+  "light": 16771235,
+  "dark": 7031326
+}

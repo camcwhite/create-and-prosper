@@ -1,0 +1,17 @@
+{
+  "type": "minting:imprinting",
+  "ingredients": [
+    {
+      "item": "minting:planchet"
+    },
+    {
+      "item": "minting:striking_die"
+    }
+  ],
+  "keep_held_item": true,
+  "results": [
+    {
+      "id": "minting:imprinted_planchet"
+    }
+  ]
+}

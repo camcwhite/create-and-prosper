@@ -5,11 +5,12 @@ license="${mod_license}"
 modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
-authors="brooke-ec"
+authors="brooke-ec, Create: Reloaded"
 displayURL="https://github.com/brooke-ec/minting"
 logoFile = "logo.png"
 description='''
-Allows players to create custom coins for your SMP!
+Engrave a signed die, then mint your own coins on a Create production line!
+A fork of Minting - Custom Coins by brooke-ec.
 '''
 
 [[dependencies.${mod_id}]]
@@ -24,4 +25,27 @@ Allows players to create custom coins for your SMP!
     type="required"
     versionRange="${minecraft_version_range}"
     ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="create"
+    type="required"
+    versionRange="${create_version_range}"
+    ordering="AFTER"
+    side="BOTH"
+
+# Only provides steel ingots and nuggets through common tags
+[[dependencies.${mod_id}]]
+    modId="tfmg"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
+
+# Only provides netherite nuggets through common tags
+[[dependencies.${mod_id}]]
+    modId="createdeco"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
     side="BOTH"

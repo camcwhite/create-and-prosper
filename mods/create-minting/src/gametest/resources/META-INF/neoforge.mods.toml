@@ -1,0 +1,14 @@
+modLoader="javafml"
+loaderVersion="[1,)"
+license="MIT"
+[[mods]]
+modId="minting_gametest"
+version="1"
+displayName="Create: Minting Game Tests"
+
+[[dependencies.minting_gametest]]
+    modId="minting"
+    type="required"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"

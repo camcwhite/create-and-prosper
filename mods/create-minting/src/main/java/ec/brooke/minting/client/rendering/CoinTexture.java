@@ -13,13 +13,14 @@ public class CoinTexture {
     private static final int OFFSET = 3;
     private static final float BITMAP_1 = 0.85f;
     private static final float BITMAP_2 = 0.50f;
+    private static final float IMPRINT_STEP = 0.15f;
     private static final float BEVEL_DARK = 0.20f;
     private static final float BEVEL_LIGHT = 0.45f;
 
     private CoinTexture() {
     }
 
-    public static NativeImage build(CoinDesign coin) {
+    public static NativeImage build(CoinDesign coin, CoinStyle style) {
         RegistryAccess registries = Objects.requireNonNull(Minecraft.getInstance().level).registryAccess();
         NativeImage image = CoinCache.getMaterial(coin.material(registries));
         int dark = FastColor.ARGB32.opaque(coin.material(registries).dark());
@@ -30,13 +31,7 @@ public class CoinTexture {
                 int px = image.getPixelRGBA(x, y);
 
                 if (x < OFFSET || x >= OFFSET + Bitmap.SIZE || y < OFFSET || y >= OFFSET + Bitmap.SIZE) px = 0;
-                else {
-                    switch (coin.bitmap().get(x - OFFSET, y - OFFSET)) {
-                        case 0 -> px = 0;
-                        case 1 -> px = mix(px, dark, BITMAP_1);
-                        case 2 -> px = mix(px, dark, BITMAP_2);
-                    }
-                }
+                else px = engrave(px, dark, coin.bitmap(), x - OFFSET, y - OFFSET, style);
 
                 image.setPixelRGBA(x, y, px);
 
@@ -50,6 +45,22 @@ public class CoinTexture {
         }
         
         return image;
+    }
+
+    private static int engrave(int px, int dark, Bitmap bitmap, int x, int y, CoinStyle style) {
+        if (style != CoinStyle.COIN && !CoinStyle.isInDisc(x, y)) return 0;
+        int depth = 3 - bitmap.get(x, y);
+
+        return switch (style) {
+            case PLANCHET -> px;
+            case IMPRINTED -> depth == 0 ? px : mix(px, dark, depth * IMPRINT_STEP);
+            case COIN -> switch (depth) {
+                case 0 -> px;
+                case 1 -> mix(px, dark, BITMAP_2);
+                case 2 -> mix(px, dark, BITMAP_1);
+                default -> 0;
+            };
+        };
     }
 
     private static boolean isTransparent(int abgr) {
