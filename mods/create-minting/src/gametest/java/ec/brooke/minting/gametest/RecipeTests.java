@@ -30,6 +30,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 @GameTestHolder(MintingGameTests.MODID)
 @PrefixGameTestTemplate(false)
@@ -75,13 +76,21 @@ public class RecipeTests {
         helper.succeed();
     }
 
-    /** What JEI shows. Both steps of every material need one, and Create must never pick one of them up */
+    /** Create skips ids with this suffix when it looks for a Deployer's recipe */
+    @GameTest(template = "empty")
+    public static void displayRecipesAreManualOnly(GameTestHelper helper) {
+        List<RecipeHolder<?>> display = displayRecipes(helper);
+        helper.assertFalse(display.isEmpty(), "there are no display recipes");
+        for (RecipeHolder<?> recipe : display)
+            helper.assertTrue(recipe.id().getPath().endsWith("_manual_only"), recipe.id() + " doesn't end in _manual_only");
+        helper.succeed();
+    }
+
+    /** What recipe viewers get. Both steps of every material need one */
     @GameTest(template = "empty")
     public static void everyMaterialHasDisplayRecipes(GameTestHelper helper) {
         List<RecipeHolder<?>> display = displayRecipes(helper);
         for (RecipeHolder<?> recipe : display) {
-            helper.assertTrue(recipe.id().getPath().endsWith("_manual_only"), recipe.id() + " would run on Deployers");
-            helper.assertFalse(AllRecipeTypes.CAN_BE_AUTOMATED.test(recipe), recipe.id() + " would run on Deployers");
             helper.assertTrue(((ItemApplicationRecipe) recipe.value()).shouldKeepHeldItem(), recipe.id() + " should show that the tool is kept");
         }
         // these would also work by hand
@@ -117,13 +126,21 @@ public class RecipeTests {
             RecipeHolder<?> decoded = RecipeHolder.STREAM_CODEC.decode(buffer);
             helper.assertValueEqual(buffer.readableBytes(), 0, "bytes left after " + holder.id());
             helper.assertValueEqual(decoded.id(), holder.id(), "id");
-            helper.assertTrue(decoded.value().getClass() == holder.value().getClass(), holder.id() + " changed type when synced");
+            helper.assertTrue(decoded.value().getType() == holder.value().getType(), holder.id() + " changed type when synced");
+            helper.assertTrue(decoded.value().getSerializer() == holder.value().getSerializer(), holder.id() + " changed serializer when synced");
+            if (holder.value() instanceof ItemApplicationRecipe recipe)
+                helper.assertTrue(((ItemApplicationRecipe) decoded.value()).shouldKeepHeldItem() == recipe.shouldKeepHeldItem(), holder.id() + " changed whether it keeps the tool");
             helper.assertTrue(ItemStack.matches(decoded.value().getResultItem(registries), holder.value().getResultItem(registries)), holder.id() + " changed output when synced");
-            helper.assertValueEqual(decoded.value().getIngredients().size(), holder.value().getIngredients().size(), "ingredients of " + holder.id());
+            helper.assertValueEqual(shown(decoded), shown(holder), "ingredients of " + holder.id());
         }
         // the table, the punch and both steps of each material
         helper.assertValueEqual(recipes.size(), 2 + 2 * materials(helper).size(), "minting recipes");
         helper.succeed();
+    }
+
+    /** The items and components a recipe viewer would show in each slot */
+    private static String shown(RecipeHolder<?> recipe) {
+        return recipe.value().getIngredients().stream().map(ingredient -> Stream.of(ingredient.getItems()).map(stack -> stack + " " + stack.getComponentsPatch()).toList()).toList().toString();
     }
 
     static List<RecipeHolder<?>> displayRecipes(GameTestHelper helper) {
@@ -144,6 +161,6 @@ public class RecipeTests {
 
     private static List<Holder<Item>> tag(String path) {
         TagKey<Item> tag = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
-        return BuiltInRegistries.ITEM.getTag(tag).map(HolderSet.Named::stream).map(java.util.stream.Stream::toList).orElse(List.of());
+        return BuiltInRegistries.ITEM.getTag(tag).map(HolderSet.Named::stream).map(Stream::toList).orElse(List.of());
     }
 }

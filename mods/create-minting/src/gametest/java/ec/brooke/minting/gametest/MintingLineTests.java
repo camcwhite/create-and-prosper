@@ -236,7 +236,7 @@ public class MintingLineTests {
                     for (ItemStack input : recipe.getProcessedItem().getItems()) {
                         deployer.getPlayer().setItemInHand(InteractionHand.MAIN_HAND, tool.copy());
                         RecipeHolder<?> found = deployer.getRecipe(input.copy());
-                        helper.assertTrue(found == null || found.value() != recipe && AllRecipeTypes.CAN_BE_AUTOMATED.test(found), "a Deployer would run " + holder.id());
+                        helper.assertTrue(found == null || AllRecipeTypes.CAN_BE_AUTOMATED.test(found) && display.stream().noneMatch(other -> other.value() == found.value()), "a Deployer would run " + holder.id());
                     }
             }
             helper.succeed();
