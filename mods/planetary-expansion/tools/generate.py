@@ -1842,6 +1842,8 @@ def build_liquid_nitrogen():
     for rel in ("block/liquid_nitrogen_still", "block/liquid_nitrogen_flow", "item/liquid_nitrogen_bucket"):
         with open(os.path.join(tex, os.path.basename(rel) + ".png"), "rb") as fh:
             write_bytes(f"assets/{NS}/textures/{rel}.png", fh.read())
+    for rel, ticks in (("still", 3), ("flow", 2)):
+        write(f"assets/{NS}/textures/block/liquid_nitrogen_{rel}.png.mcmeta", {"animation": {"frametime": ticks}})
     write(f"assets/{NS}/models/block/liquid_nitrogen.json", {"textures": {"particle": rl("block/liquid_nitrogen_still")}})
     write(f"assets/{NS}/blockstates/liquid_nitrogen.json", {"variants": {"": {"model": rl("block/liquid_nitrogen")}}})
     write(f"assets/{NS}/models/item/liquid_nitrogen_bucket.json", {
