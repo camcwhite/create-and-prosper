@@ -19,28 +19,42 @@ right click. The striking die is signed with your account, and engraving an exis
 
 ## Minting
 
-1. A **Mechanical Press** flattens a nugget into a planchet.
-2. A **Deployer** holding the signed die imprints the planchet. The die is not used up.
-3. A second **Mechanical Press** strikes the imprinted planchet into a coin.
+Both steps are done by Deployers facing down over a belt or depot:
 
-Coins carry the design and the signature, so forgeries don't stack with the original and a Create List Filter with *Respect Data* rejects them.
+1. A Deployer holding a **blanking punch** cuts a metal sheet into four planchets.
+2. A Deployer holding your **signed die** strikes each planchet into a coin.
 
-Copper, iron, gold, brass, steel and netherite coins are included. Steel and netherite nuggets have to come from another mod, such as
-TFMG and Create Deco.
+Neither tool is used up. One belt running under both Deployers makes a complete mint.
+
+<p>
+    <img alt="the blanking punch" width="80" src="images/blanking_punch.png">
+    <img alt="copper, iron, gold, brass and steel planchets" width="375" src="images/planchets.png">
+</p>
+
+The blanking punch is crafted from a steel ingot, three steel plates and a shaft. Copper, iron, gold, brass and steel coins are included. Steel has
+to come from another mod, such as TFMG, whose Heavy Plate is the steel sheet.
+
+Coins carry the design and the signature, so forgeries don't stack with the original and a Create List Filter with *Respect Data* rejects them. Don't go
+by the name in the tooltip alone, as names can change hands.
+
+## Settings
+
+`blanking.planchets_per_sheet` in the server config sets how many planchets come from one sheet, 4 by default.
 
 ## Adding materials
 
-Add `data/<namespace>/minting/material/<name>.json` to a data pack. The first pressing recipe is generated from it, and nothing else is required:
+Add `data/<namespace>/minting/material/<name>.json` to a data pack:
 
 ```json
 {
   "name": { "translate": "item.example.coin.zinc" },
-  "ingredient": { "tag": "c:nuggets/zinc" },
+  "ingredient": { "tag": "c:plates/zinc" },
   "texture": "example:item/coin/zinc",
   "light": 15527148,
-  "dark": 5069144
+  "dark": 5069144,
+  "planchets_per_sheet": 2
 }
 ```
 
-If another mod already presses the same nugget into something, disable that recipe, or it may be used instead.
-See `data/createdeco/recipe/pressing/coins` in this mod for examples.
+`planchets_per_sheet` is optional and overrides the server config. The planchet is called "Zinc Planchet" after the file name, unless a resource pack
+translates `planchet.<namespace>.<name>`.

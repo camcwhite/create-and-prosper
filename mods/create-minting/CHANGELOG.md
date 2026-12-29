@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+- Blanking punch, a reusable steel tool. A Deployer holding it cuts one metal sheet into four planchets.
+- `blanking.planchets_per_sheet` server setting, and an optional `planchets_per_sheet` for each material.
+- Both minting steps are shown in JEI for every material.
+
+### Changed
+- A Deployer holding a signed die now strikes planchets straight into coins, so minting no longer needs a Mechanical Press.
+- Coins are made from sheets (`#c:plates/*`) instead of nuggets. Data packs that add materials have to change their ingredient.
+- Create Deco's own nugget coins can be pressed again.
+
+### Removed
+- Netherite coins, and the imprinted planchet.
+
 ## 1.1.0
 
 First release of the Create and Prosper fork, based on Minting - Custom Coins 1.0.0 by brooke-ec.
