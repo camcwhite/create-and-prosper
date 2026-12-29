@@ -5,6 +5,7 @@ A Minecraft 1.21.1 / NeoForge modpack built around Create, and the custom mods m
 | Path | What it is | License |
 |---|---|---|
 | `mods/create-minting` | Player-made currency on a Create production line, forked from [Minting](https://github.com/brooke-ec/minting) | MIT |
+| `mods/planetary-expansion` | Planets and ship machines for Create: Cosmonautics, using Split the Atom and TFMG, forked from [Planetary Expansion](https://github.com/Antme08s/planetary_expansion) | GPL-3.0-or-later |
 | `pack` | Mod list, configs and other pack data | |
 | `docs/specs` | Design specs for each mod | |
 
@@ -43,4 +44,5 @@ Forks are imported with `git subtree`, so their history is kept:
 
 ```sh
 git subtree pull --prefix=mods/create-minting https://github.com/brooke-ec/minting main
+git subtree pull --prefix=mods/planetary-expansion https://github.com/Antme08s/planetary_expansion cosmonautics-26.12
 ```

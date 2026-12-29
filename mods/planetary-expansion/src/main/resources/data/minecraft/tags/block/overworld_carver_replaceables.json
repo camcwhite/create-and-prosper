@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "planetary_expansion:cerulean_stone",
+    "planetary_expansion:deep_cerulean_stone",
+    "planetary_expansion:cerulean_grass_block",
+    "planetary_expansion:cerulean_meadow_grass_block",
+    "planetary_expansion:cerulean_soil",
+    "planetary_expansion:cerulean_mud",
+    "planetary_expansion:cerulean_sand",
+    "planetary_expansion:velo_rock",
+    "planetary_expansion:velo_dust",
+    "planetary_expansion:ferra_rock",
+    "planetary_expansion:ferra_dust",
+    "planetary_expansion:ferra_ochre",
+    "planetary_expansion:titan_ice_rock",
+    "planetary_expansion:tholin_sand",
+    "planetary_expansion:tholin_crust",
+    "planetary_expansion:fulgor_basalt",
+    "planetary_expansion:storm_dust",
+    "planetary_expansion:martian_rock"
+  ]
+}

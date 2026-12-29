@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "planetary_expansion:cerulean_stone_stairs",
+    "planetary_expansion:cerulean_cobblestone_stairs",
+    "planetary_expansion:cerulean_stone_brick_stairs",
+    "planetary_expansion:polished_cerulean_stone_stairs",
+    "planetary_expansion:deep_cerulean_stone_stairs",
+    "planetary_expansion:silverwood_stairs",
+    "planetary_expansion:duskwood_stairs",
+    "planetary_expansion:mirewood_stairs",
+    "planetary_expansion:velo_rock_stairs",
+    "planetary_expansion:velo_rock_brick_stairs",
+    "planetary_expansion:polished_velo_rock_stairs",
+    "planetary_expansion:ferra_rock_stairs",
+    "planetary_expansion:ferra_rock_brick_stairs",
+    "planetary_expansion:polished_ferra_rock_stairs",
+    "planetary_expansion:titan_ice_rock_stairs",
+    "planetary_expansion:titan_ice_rock_brick_stairs",
+    "planetary_expansion:polished_titan_ice_rock_stairs",
+    "planetary_expansion:fulgor_basalt_stairs",
+    "planetary_expansion:fulgor_basalt_brick_stairs",
+    "planetary_expansion:polished_fulgor_basalt_stairs",
+    "planetary_expansion:martian_rock_stairs",
+    "planetary_expansion:martian_rock_brick_stairs",
+    "planetary_expansion:polished_martian_rock_stairs",
+    "planetary_expansion:ignis_rock_stairs",
+    "planetary_expansion:ignis_rock_brick_stairs",
+    "planetary_expansion:polished_ignis_rock_stairs"
+  ]
+}

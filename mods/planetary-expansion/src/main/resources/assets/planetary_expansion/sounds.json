@@ -1,0 +1,435 @@
+{
+  "entity.grazer.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.grazer.ambient",
+    "sounds": [
+      "planetary_expansion:cerulea/grazer/ambient1",
+      "planetary_expansion:cerulea/grazer/ambient2",
+      "planetary_expansion:cerulea/grazer/ambient3"
+    ]
+  },
+  "entity.grazer.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.grazer.hurt",
+    "sounds": [
+      "planetary_expansion:cerulea/grazer/hurt1",
+      "planetary_expansion:cerulea/grazer/hurt2"
+    ]
+  },
+  "entity.grazer.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.grazer.death",
+    "sounds": [
+      "planetary_expansion:cerulea/grazer/death1"
+    ]
+  },
+  "entity.hopper.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.hopper.ambient",
+    "sounds": [
+      "planetary_expansion:cerulea/hopper/ambient1",
+      "planetary_expansion:cerulea/hopper/ambient2",
+      "planetary_expansion:cerulea/hopper/ambient3"
+    ]
+  },
+  "entity.hopper.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.hopper.hurt",
+    "sounds": [
+      "planetary_expansion:cerulea/hopper/hurt1",
+      "planetary_expansion:cerulea/hopper/hurt2"
+    ]
+  },
+  "entity.hopper.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.hopper.death",
+    "sounds": [
+      "planetary_expansion:cerulea/hopper/death1"
+    ]
+  },
+  "entity.hopper.hop": {
+    "subtitle": "subtitles.planetary_expansion.entity.hopper.hop",
+    "sounds": [
+      "planetary_expansion:cerulea/hopper/hop1",
+      "planetary_expansion:cerulea/hopper/hop2"
+    ]
+  },
+  "entity.glider.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.glider.ambient",
+    "sounds": [
+      "planetary_expansion:cerulea/glider/ambient1",
+      "planetary_expansion:cerulea/glider/ambient2",
+      "planetary_expansion:cerulea/glider/ambient3"
+    ]
+  },
+  "entity.glider.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.glider.hurt",
+    "sounds": [
+      "planetary_expansion:cerulea/glider/hurt1",
+      "planetary_expansion:cerulea/glider/hurt2"
+    ]
+  },
+  "entity.glider.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.glider.death",
+    "sounds": [
+      "planetary_expansion:cerulea/glider/death1"
+    ]
+  },
+  "entity.glider.glide": {
+    "subtitle": "subtitles.planetary_expansion.entity.glider.glide",
+    "sounds": [
+      "planetary_expansion:cerulea/glider/glide1",
+      "planetary_expansion:cerulea/glider/glide2"
+    ]
+  },
+  "entity.lurker.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.lurker.ambient",
+    "sounds": [
+      "planetary_expansion:cerulea/lurker/ambient1",
+      "planetary_expansion:cerulea/lurker/ambient2",
+      "planetary_expansion:cerulea/lurker/ambient3"
+    ]
+  },
+  "entity.lurker.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.lurker.hurt",
+    "sounds": [
+      "planetary_expansion:cerulea/lurker/hurt1",
+      "planetary_expansion:cerulea/lurker/hurt2"
+    ]
+  },
+  "entity.lurker.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.lurker.death",
+    "sounds": [
+      "planetary_expansion:cerulea/lurker/death1"
+    ]
+  },
+  "entity.lurker.attack": {
+    "subtitle": "subtitles.planetary_expansion.entity.lurker.attack",
+    "sounds": [
+      "planetary_expansion:cerulea/lurker/attack1",
+      "planetary_expansion:cerulea/lurker/attack2"
+    ]
+  },
+  "entity.croaker.croak": {
+    "subtitle": "subtitles.planetary_expansion.entity.croaker.croak",
+    "sounds": [
+      "planetary_expansion:cerulea/croaker/croak1",
+      "planetary_expansion:cerulea/croaker/croak2",
+      "planetary_expansion:cerulea/croaker/croak3"
+    ]
+  },
+  "entity.croaker.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.croaker.hurt",
+    "sounds": [
+      "planetary_expansion:cerulea/croaker/hurt1",
+      "planetary_expansion:cerulea/croaker/hurt2"
+    ]
+  },
+  "entity.croaker.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.croaker.death",
+    "sounds": [
+      "planetary_expansion:cerulea/croaker/death1"
+    ]
+  },
+  "entity.runner.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.runner.ambient",
+    "sounds": [
+      "planetary_expansion:cerulea/runner/ambient1",
+      "planetary_expansion:cerulea/runner/ambient2",
+      "planetary_expansion:cerulea/runner/ambient3"
+    ]
+  },
+  "entity.runner.growl": {
+    "subtitle": "subtitles.planetary_expansion.entity.runner.growl",
+    "sounds": [
+      "planetary_expansion:cerulea/runner/growl1",
+      "planetary_expansion:cerulea/runner/growl2",
+      "planetary_expansion:cerulea/runner/growl3"
+    ]
+  },
+  "entity.runner.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.runner.hurt",
+    "sounds": [
+      "planetary_expansion:cerulea/runner/hurt1",
+      "planetary_expansion:cerulea/runner/hurt2"
+    ]
+  },
+  "entity.runner.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.runner.death",
+    "sounds": [
+      "planetary_expansion:cerulea/runner/death1"
+    ]
+  },
+  "entity.runner.attack": {
+    "subtitle": "subtitles.planetary_expansion.entity.runner.attack",
+    "sounds": [
+      "planetary_expansion:cerulea/runner/attack1",
+      "planetary_expansion:cerulea/runner/attack2"
+    ]
+  },
+  "entity.ironjaw.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.ironjaw.ambient",
+    "sounds": [
+      "planetary_expansion:cerulea/ironjaw/ambient1",
+      "planetary_expansion:cerulea/ironjaw/ambient2",
+      "planetary_expansion:cerulea/ironjaw/ambient3"
+    ]
+  },
+  "entity.ironjaw.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.ironjaw.hurt",
+    "sounds": [
+      "planetary_expansion:cerulea/ironjaw/hurt1",
+      "planetary_expansion:cerulea/ironjaw/hurt2"
+    ]
+  },
+  "entity.ironjaw.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.ironjaw.death",
+    "sounds": [
+      "planetary_expansion:cerulea/ironjaw/death1"
+    ]
+  },
+  "entity.ironjaw.charge": {
+    "subtitle": "subtitles.planetary_expansion.entity.ironjaw.charge",
+    "sounds": [
+      "planetary_expansion:cerulea/ironjaw/charge1",
+      "planetary_expansion:cerulea/ironjaw/charge2"
+    ]
+  },
+  "entity.ironjaw.bite": {
+    "subtitle": "subtitles.planetary_expansion.entity.ironjaw.bite",
+    "sounds": [
+      "planetary_expansion:cerulea/ironjaw/bite1",
+      "planetary_expansion:cerulea/ironjaw/bite2"
+    ]
+  },
+  "entity.rust_worm.dig": {
+    "subtitle": "subtitles.planetary_expansion.entity.rust_worm.dig",
+    "sounds": [
+      "planetary_expansion:ferra/rust_worm/dig1",
+      "planetary_expansion:ferra/rust_worm/dig2",
+      "planetary_expansion:ferra/rust_worm/dig3"
+    ]
+  },
+  "entity.rust_worm.emerge": {
+    "subtitle": "subtitles.planetary_expansion.entity.rust_worm.emerge",
+    "sounds": [
+      "planetary_expansion:ferra/rust_worm/emerge1",
+      "planetary_expansion:ferra/rust_worm/emerge2"
+    ]
+  },
+  "entity.rust_worm.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.rust_worm.ambient",
+    "sounds": [
+      "planetary_expansion:ferra/rust_worm/ambient1",
+      "planetary_expansion:ferra/rust_worm/ambient2",
+      "planetary_expansion:ferra/rust_worm/ambient3"
+    ]
+  },
+  "entity.rust_worm.bite": {
+    "subtitle": "subtitles.planetary_expansion.entity.rust_worm.bite",
+    "sounds": [
+      "planetary_expansion:ferra/rust_worm/bite1",
+      "planetary_expansion:ferra/rust_worm/bite2"
+    ]
+  },
+  "entity.rust_worm.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.rust_worm.hurt",
+    "sounds": [
+      "planetary_expansion:ferra/rust_worm/hurt1",
+      "planetary_expansion:ferra/rust_worm/hurt2"
+    ]
+  },
+  "entity.rust_worm.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.rust_worm.death",
+    "sounds": [
+      "planetary_expansion:ferra/rust_worm/death1"
+    ]
+  },
+  "entity.rust_worm.dive": {
+    "subtitle": "subtitles.planetary_expansion.entity.rust_worm.dive",
+    "sounds": [
+      "planetary_expansion:ferra/rust_worm/dive1"
+    ]
+  },
+  "entity.blind_stalker.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.blind_stalker.ambient",
+    "sounds": [
+      "planetary_expansion:ferra/blind_stalker/ambient1",
+      "planetary_expansion:ferra/blind_stalker/ambient2",
+      "planetary_expansion:ferra/blind_stalker/ambient3"
+    ]
+  },
+  "entity.blind_stalker.listen": {
+    "subtitle": "subtitles.planetary_expansion.entity.blind_stalker.listen",
+    "sounds": [
+      "planetary_expansion:ferra/blind_stalker/listen1",
+      "planetary_expansion:ferra/blind_stalker/listen2"
+    ]
+  },
+  "entity.blind_stalker.scream": {
+    "subtitle": "subtitles.planetary_expansion.entity.blind_stalker.scream",
+    "sounds": [
+      "planetary_expansion:ferra/blind_stalker/scream1",
+      "planetary_expansion:ferra/blind_stalker/scream2"
+    ]
+  },
+  "entity.blind_stalker.attack": {
+    "subtitle": "subtitles.planetary_expansion.entity.blind_stalker.attack",
+    "sounds": [
+      "planetary_expansion:ferra/blind_stalker/attack1",
+      "planetary_expansion:ferra/blind_stalker/attack2"
+    ]
+  },
+  "entity.blind_stalker.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.blind_stalker.hurt",
+    "sounds": [
+      "planetary_expansion:ferra/blind_stalker/hurt1",
+      "planetary_expansion:ferra/blind_stalker/hurt2"
+    ]
+  },
+  "entity.blind_stalker.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.blind_stalker.death",
+    "sounds": [
+      "planetary_expansion:ferra/blind_stalker/death1"
+    ]
+  },
+  "entity.tholin_ruminant.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.tholin_ruminant.ambient",
+    "sounds": [
+      "planetary_expansion:titan/tholin_ruminant/ambient1",
+      "planetary_expansion:titan/tholin_ruminant/ambient2",
+      "planetary_expansion:titan/tholin_ruminant/ambient3"
+    ]
+  },
+  "entity.tholin_ruminant.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.tholin_ruminant.hurt",
+    "sounds": [
+      "planetary_expansion:titan/tholin_ruminant/hurt1",
+      "planetary_expansion:titan/tholin_ruminant/hurt2"
+    ]
+  },
+  "entity.tholin_ruminant.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.tholin_ruminant.death",
+    "sounds": [
+      "planetary_expansion:titan/tholin_ruminant/death1"
+    ]
+  },
+  "entity.mist_stalker.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.mist_stalker.ambient",
+    "sounds": [
+      "planetary_expansion:titan/mist_stalker/ambient1",
+      "planetary_expansion:titan/mist_stalker/ambient2",
+      "planetary_expansion:titan/mist_stalker/ambient3"
+    ]
+  },
+  "entity.mist_stalker.lure": {
+    "subtitle": "subtitles.planetary_expansion.entity.mist_stalker.lure",
+    "sounds": [
+      "planetary_expansion:titan/mist_stalker/lure1",
+      "planetary_expansion:titan/mist_stalker/lure2"
+    ]
+  },
+  "entity.mist_stalker.attack": {
+    "subtitle": "subtitles.planetary_expansion.entity.mist_stalker.attack",
+    "sounds": [
+      "planetary_expansion:titan/mist_stalker/attack1",
+      "planetary_expansion:titan/mist_stalker/attack2"
+    ]
+  },
+  "entity.mist_stalker.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.mist_stalker.hurt",
+    "sounds": [
+      "planetary_expansion:titan/mist_stalker/hurt1",
+      "planetary_expansion:titan/mist_stalker/hurt2"
+    ]
+  },
+  "entity.mist_stalker.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.mist_stalker.death",
+    "sounds": [
+      "planetary_expansion:titan/mist_stalker/death1"
+    ]
+  },
+  "entity.arc_crawler.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.arc_crawler.ambient",
+    "sounds": [
+      "planetary_expansion:fulgor/arc_crawler/ambient1",
+      "planetary_expansion:fulgor/arc_crawler/ambient2",
+      "planetary_expansion:fulgor/arc_crawler/ambient3"
+    ]
+  },
+  "entity.arc_crawler.zap": {
+    "subtitle": "subtitles.planetary_expansion.entity.arc_crawler.zap",
+    "sounds": [
+      "planetary_expansion:fulgor/arc_crawler/zap1",
+      "planetary_expansion:fulgor/arc_crawler/zap2"
+    ]
+  },
+  "entity.arc_crawler.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.arc_crawler.hurt",
+    "sounds": [
+      "planetary_expansion:fulgor/arc_crawler/hurt1",
+      "planetary_expansion:fulgor/arc_crawler/hurt2"
+    ]
+  },
+  "entity.arc_crawler.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.arc_crawler.death",
+    "sounds": [
+      "planetary_expansion:fulgor/arc_crawler/death1"
+    ]
+  },
+  "entity.fulgurite_strider.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.fulgurite_strider.ambient",
+    "sounds": [
+      "planetary_expansion:fulgor/fulgurite_strider/ambient1",
+      "planetary_expansion:fulgor/fulgurite_strider/ambient2",
+      "planetary_expansion:fulgor/fulgurite_strider/ambient3"
+    ]
+  },
+  "entity.fulgurite_strider.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.fulgurite_strider.hurt",
+    "sounds": [
+      "planetary_expansion:fulgor/fulgurite_strider/hurt1",
+      "planetary_expansion:fulgor/fulgurite_strider/hurt2"
+    ]
+  },
+  "entity.fulgurite_strider.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.fulgurite_strider.death",
+    "sounds": [
+      "planetary_expansion:fulgor/fulgurite_strider/death1"
+    ]
+  },
+  "entity.fulgurite_strider.charge": {
+    "subtitle": "subtitles.planetary_expansion.entity.fulgurite_strider.charge",
+    "sounds": [
+      "planetary_expansion:fulgor/fulgurite_strider/charge1"
+    ]
+  },
+  "entity.spire_catcher.ambient": {
+    "subtitle": "subtitles.planetary_expansion.entity.spire_catcher.ambient",
+    "sounds": [
+      "planetary_expansion:fulgor/spire_catcher/ambient1",
+      "planetary_expansion:fulgor/spire_catcher/ambient2",
+      "planetary_expansion:fulgor/spire_catcher/ambient3"
+    ]
+  },
+  "entity.spire_catcher.leap": {
+    "subtitle": "subtitles.planetary_expansion.entity.spire_catcher.leap",
+    "sounds": [
+      "planetary_expansion:fulgor/spire_catcher/leap1",
+      "planetary_expansion:fulgor/spire_catcher/leap2"
+    ]
+  },
+  "entity.spire_catcher.charge": {
+    "subtitle": "subtitles.planetary_expansion.entity.spire_catcher.charge",
+    "sounds": [
+      "planetary_expansion:fulgor/spire_catcher/charge1"
+    ]
+  },
+  "entity.spire_catcher.hurt": {
+    "subtitle": "subtitles.planetary_expansion.entity.spire_catcher.hurt",
+    "sounds": [
+      "planetary_expansion:fulgor/spire_catcher/hurt1",
+      "planetary_expansion:fulgor/spire_catcher/hurt2"
+    ]
+  },
+  "entity.spire_catcher.death": {
+    "subtitle": "subtitles.planetary_expansion.entity.spire_catcher.death",
+    "sounds": [
+      "planetary_expansion:fulgor/spire_catcher/death1"
+    ]
+  }
+}
