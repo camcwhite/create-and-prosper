@@ -8,7 +8,8 @@ import java.util.zip.*;
  * 1.0.5.1: Cosmonautics cambió el constructor de JetpackItem entre la 26.12.310 (Properties) y la 26.12.332 (Properties,
  * ResourceLocation). Para compilar un solo jar que sirva para las dos, se saca JetpackItem de la versión nueva y se le añade
  * el constructor viejo; ese JetpackItem "con los dos constructores" solo se usa al compilar (va delante en el classpath)
- * y nunca entra en el jar. Uso: java -cp asm.jar:asm-tree.jar PatchJetpackStub.java <cosmonautics-nuevo.jar> <carpeta-salida>
+ * y nunca entra en el jar. In this fork it works from either version (it adds whichever constructor is missing) and
+ * build_jar.sh runs it. Uso: java -cp asm.jar:asm-tree.jar PatchJetpackStub.java <cosmonautics.jar> <carpeta-salida>
  */
 public class PatchJetpackStub {
     public static void main(String[] a) throws Exception {
@@ -17,13 +18,17 @@ public class PatchJetpackStub {
         try (ZipFile z = new ZipFile(a[0])) { in = z.getInputStream(z.getEntry(cls + ".class")).readAllBytes(); }
         ClassNode cn = new ClassNode();
         new ClassReader(in).accept(cn, 0);
-        MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(Lnet/minecraft/world/item/Item$Properties;)V", null, null);
+        String oldDesc = "(Lnet/minecraft/world/item/Item$Properties;)V";
+        String newDesc = "(Lnet/minecraft/world/item/Item$Properties;Lnet/minecraft/resources/ResourceLocation;)V";
+        boolean hasNew = cn.methods.stream().anyMatch(x -> x.name.equals("<init>") && x.desc.equals(newDesc));
+        // add the constructor this version lacks, calling the one it has
+        MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", hasNew ? oldDesc : newDesc, null, null);
         m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
         m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        m.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
-        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, cls, "<init>", "(Lnet/minecraft/world/item/Item$Properties;Lnet/minecraft/resources/ResourceLocation;)V", false));
+        if (hasNew) m.instructions.add(new InsnNode(Opcodes.ACONST_NULL));
+        m.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, cls, "<init>", hasNew ? newDesc : oldDesc, false));
         m.instructions.add(new InsnNode(Opcodes.RETURN));
-        m.maxStack = 3; m.maxLocals = 2;
+        m.maxStack = 3; m.maxLocals = 3;
         cn.methods.add(m);
         ClassWriter cw = new ClassWriter(0);
         cn.accept(cw);

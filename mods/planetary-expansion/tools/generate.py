@@ -43,6 +43,10 @@ def write(rel, obj):
             f.write("\n")
 
 
+# bloques con caras distintas (los usan los modelos de todas las familias de rocas)
+FACES = {"martian_rock": {"bottom": "martian_rock_bottom", "top": "martian_rock_top", "side": "martian_rock"}}
+
+
 def tag_add(rel, value):
     """Añade un valor a un tag (sin borrar lo que otros bloques ya pusieron en el mismo archivo)."""
     path = os.path.join(OUT, rel)
@@ -2003,7 +2007,6 @@ def build_rock_families():
     shapes = {"straight": "", "inner_left": "_inner", "inner_right": "_inner", "outer_left": "_outer", "outer_right": "_outer"}
     stair_ids, slab_ids, rocks = [], [], []
     # 1.0.5.1: la roca marciana tiene cara de arriba y de abajo propias (como la arenisca); el resto usa una sola textura
-    FACES = {"martian_rock": {"bottom": "martian_rock_bottom", "top": "martian_rock_top", "side": "martian_rock"}}
     for base, en, es, prefix in FAMILIES:
         if base in FACES:
             model(base, "minecraft:block/cube_bottom_top", FACES[base])
