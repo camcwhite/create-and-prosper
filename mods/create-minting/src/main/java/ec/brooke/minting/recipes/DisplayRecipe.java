@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.Level;
@@ -60,14 +61,17 @@ public class DisplayRecipe extends DeployerApplicationRecipe {
 
     private static void generate(RecipeManager manager, HolderLookup.Provider registries) {
         List<RecipeHolder<?>> recipes = new ArrayList<>(manager.getRecipes());
-        recipes.removeIf(holder -> holder.value() instanceof DisplayRecipe);
+        recipes.removeIf(holder -> holder.value() instanceof DisplayRecipe || holder.value() instanceof FinishingRecipe);
 
         registries.lookupOrThrow(MintingRegistries.COIN_MATERIAL).listElements().forEach(material -> {
-            add(manager, recipes, DeployerMinting.idOf("blanking", material.key()),
+            add(recipes, DeployerMinting.idOf("blanking", material.key()),
                     material.value().ingredient(), Ingredient.of(MintingItems.BLANKING_PUNCH),
-                    MintingItems.planchet(material.key(), material.value().planchets()));
+                    FinishingRecipe.unfinished(material.key(), material.value().planchets()));
 
-            add(manager, recipes, DeployerMinting.idOf("striking", material.key()),
+            // unlike the others, Create does run this one
+            add(recipes, FinishingRecipe.idOf(material.key()), new FinishingRecipe(material.key()));
+
+            add(recipes, DeployerMinting.idOf("striking", material.key()),
                     DataComponentIngredient.of(false, MintingComponents.MATERIAL, material.key(), MintingItems.PLANCHET),
                     Ingredient.of(MintingItems.STRIKING_DIE), MintingItems.exampleCoin(material.key()));
         });
@@ -75,14 +79,17 @@ public class DisplayRecipe extends DeployerApplicationRecipe {
         manager.replaceRecipes(recipes);
     }
 
-    private static void add(RecipeManager manager, List<RecipeHolder<?>> recipes, ResourceLocation id, Ingredient base, Ingredient tool, ItemStack output) {
-        // leave recipes from data packs alone
-        if (manager.byKey(id).filter(holder -> !(holder.value() instanceof DisplayRecipe)).isPresent()) return;
-        recipes.add(new RecipeHolder<>(id, new ItemApplicationRecipe.Builder<>(DisplayRecipe::new, id)
+    private static void add(List<RecipeHolder<?>> recipes, ResourceLocation id, Ingredient base, Ingredient tool, ItemStack output) {
+        add(recipes, id, new ItemApplicationRecipe.Builder<>(DisplayRecipe::new, id)
                 .require(base)
                 .require(tool)
                 .toolNotConsumed()
                 .output(output)
-                .build()));
+                .build());
+    }
+
+    private static void add(List<RecipeHolder<?>> recipes, ResourceLocation id, Recipe<?> recipe) {
+        // leave recipes from data packs alone
+        if (recipes.stream().noneMatch(holder -> holder.id().equals(id))) recipes.add(new RecipeHolder<>(id, recipe));
     }
 }

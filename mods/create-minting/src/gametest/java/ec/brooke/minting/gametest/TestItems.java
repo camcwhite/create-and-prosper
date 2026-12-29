@@ -1,6 +1,8 @@
 package ec.brooke.minting.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.simibubi.create.AllDataComponents;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe.SequencedAssembly;
 import ec.brooke.minting.data.Bitmap;
 import ec.brooke.minting.data.CoinMaterial;
 import ec.brooke.minting.data.MintingRegistries;
@@ -69,6 +71,15 @@ final class TestItems {
     static ItemStack planchet(String material) {
         ItemStack planchet = MintingItems.PLANCHET.toStack();
         planchet.set(MintingComponents.MATERIAL, material(material));
+        return planchet;
+    }
+
+    /** A planchet that this many of the three finishing steps have been done to */
+    static ItemStack unfinished(String material, int step) {
+        ItemStack planchet = planchet(material);
+        ResourceLocation id = material(material).location();
+        planchet.set(AllDataComponents.SEQUENCED_ASSEMBLY, new SequencedAssembly(
+                ResourceLocation.fromNamespaceAndPath("minting", "finishing/" + id.getNamespace() + "/" + id.getPath()), step, step / 3f));
         return planchet;
     }
 

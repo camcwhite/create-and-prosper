@@ -27,7 +27,11 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -77,12 +81,12 @@ public class MintingLineTests {
         helper.startSequence()
                 .thenIdle(READY)
                 .thenExecute(() -> insert(helper, LEFT, TestItems.sheet(helper, material).copyWithCount(sheets)))
-                .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.planchet(material), count))
+                .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.unfinished(material, 0), count))
                 .thenIdle(SETTLE)
                 .thenExecute(() -> {
-                    assertHolds(helper, LEFT, TestItems.planchet(material), count);
+                    assertHolds(helper, LEFT, TestItems.unfinished(material, 0), count);
                     assertTool(helper, LEFT, TestItems.punch());
-                    // stands in for a belt. The planchets may be in several slots, but a depot only takes one stack
+                    // stands in for the machines in between, which are tested on belts. The planchets may be in several slots, but a depot only takes one stack
                     ItemStack planchets = TestItems.planchet(material).copyWithCount(count);
                     takeAll(helper, LEFT);
                     insert(helper, RIGHT, planchets);
@@ -113,8 +117,8 @@ public class MintingLineTests {
         depotDeployer(helper, LEFT, TestItems.punch());
         depotDeployer(helper, RIGHT, TestItems.punch());
         Runnable check = () -> {
-            assertHolds(helper, LEFT, TestItems.planchet("iron"), 2);
-            assertHolds(helper, RIGHT, TestItems.planchet(SCRAP), SCRAP_PER_SHEET);
+            assertHolds(helper, LEFT, TestItems.unfinished("iron", 0), 2);
+            assertHolds(helper, RIGHT, TestItems.unfinished(SCRAP, 0), SCRAP_PER_SHEET);
         };
         helper.startSequence()
                 .thenIdle(READY)
@@ -131,21 +135,28 @@ public class MintingLineTests {
     // Belts
 
     /** Sheets go in at x = 0, and whatever comes off the other end lands in a basin */
-    private static final BlockPos BELT_START = new BlockPos(0, 1, 2), PUNCHING = new BlockPos(2, 1, 2), STRIKING = new BlockPos(5, 1, 2), BELT_END = new BlockPos(7, 1, 2), BASIN = new BlockPos(8, 1, 2);
+    private static final BlockPos BELT_START = new BlockPos(0, 1, 2), PUNCHING = new BlockPos(2, 1, 2), PRESSING = new BlockPos(3, 1, 2), WASHING = new BlockPos(4, 1, 2),
+            FLATTENING = new BlockPos(5, 1, 2), STRIKING = new BlockPos(6, 1, 2), BELT_END = new BlockPos(7, 1, 2), BASIN = new BlockPos(8, 1, 2);
 
     @GameTestGenerator
     public static Collection<TestFunction> mintsOnBelts() {
-        return List.of(
-                test("belt_mint.one_sheet", "empty_long", 600, helper -> runBelt(helper, "copper", 1, TestItems.die(TestItems.design(), "Alice"), TestItems.coin("copper", TestItems.design(), "Alice"))),
-                test("belt_mint.several_sheets", "empty_long", 1000, helper -> runBelt(helper, "steel", 3, TestItems.die(TestItems.design(), "Alice"), TestItems.coin("steel", TestItems.design(), "Alice"))),
-                test("belt_mint.unsigned_die_passes_planchets", "empty_long", 600, helper -> runBelt(helper, "gold", 1, TestItems.die(TestItems.design(), null), TestItems.planchet("gold")))
-        );
+        List<TestFunction> tests = new ArrayList<>();
+        for (String material : List.of("copper", "iron", "gold", "brass", "steel"))
+            tests.add(test("belt_mint." + material, "empty_long", 1000, helper -> runBelt(helper, material, 1, TestItems.die(TestItems.design(), "Alice"), TestItems.coin(material, TestItems.design(), "Alice"))));
+        tests.addAll(List.of(
+                test("belt_mint.several_sheets", "empty_long", 2400, helper -> runBelt(helper, "steel", 3, TestItems.die(TestItems.design(), "Alice"), TestItems.coin("steel", TestItems.design(), "Alice"))),
+                test("belt_mint.unsigned_die_passes_planchets", "empty_long", 1000, helper -> runBelt(helper, "gold", 1, TestItems.die(TestItems.design(), null), TestItems.planchet("gold")))
+        ));
+        return tests;
     }
 
     private static void runBelt(GameTestHelper helper, String material, int sheets, ItemStack die, ItemStack expected) {
         int count = sheets * PER_SHEET;
         belt(helper);
         deployer(helper, PUNCHING, TestItems.punch());
+        press(helper, PRESSING);
+        spout(helper, WASHING, Fluids.WATER);
+        press(helper, FLATTENING);
         deployer(helper, STRIKING, die);
         // nothing touches the line after the sheets are put on it
         helper.startSequence()
@@ -193,6 +204,8 @@ public class MintingLineTests {
         return Stream.of(
                 new Rejection("unsigned_die", helper -> TestItems.die(TestItems.design(), null), planchet),
                 new Rejection("unengraved_die", helper -> TestItems.die(null, "Alice"), planchet),
+                new Rejection("fresh_planchet", die, helper -> TestItems.unfinished("gold", 0)),
+                new Rejection("almost_finished_planchet", die, helper -> TestItems.unfinished("gold", 2)),
                 new Rejection("planchet_without_material", die, helper -> MintingItems.PLANCHET.toStack()),
                 new Rejection("planchet_of_unknown_material", die, helper -> TestItems.planchet("nonexistent")),
                 new Rejection("sheet_under_die", die, helper -> TestItems.sheet(helper, "copper")),
@@ -216,7 +229,7 @@ public class MintingLineTests {
                     deployerAt(helper, LEFT).getPlayer().setItemInHand(InteractionHand.MAIN_HAND, TestItems.punch());
                     insert(helper, LEFT, TestItems.sheet(helper, "iron"));
                 })
-                .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.planchet("iron"), PER_SHEET))
+                .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.unfinished("iron", 0), PER_SHEET))
                 .thenSucceed();
     }
 
@@ -243,14 +256,57 @@ public class MintingLineTests {
         });
     }
 
+    // Finishing
+
+    private record Step(String name, boolean spout, Fluid fluid, Function<GameTestHelper, ItemStack> input, Function<GameTestHelper, ItemStack> output) {
+    }
+
+    /** Each machine alone, with items it should change or leave as they are */
+    @GameTestGenerator
+    public static Collection<TestFunction> finishes() {
+        List<TestFunction> tests = new ArrayList<>();
+        for (String material : List.of("copper", SCRAP)) {
+            Function<GameTestHelper, ItemStack> fresh = helper -> TestItems.unfinished(material, 0), pressed = helper -> TestItems.unfinished(material, 1),
+                    washed = helper -> TestItems.unfinished(material, 2), finished = helper -> TestItems.planchet(material);
+            for (Step step : List.of(
+                    new Step("first_press", false, Fluids.EMPTY, fresh, pressed),
+                    new Step("wash", true, Fluids.WATER, pressed, washed),
+                    new Step("second_press", false, Fluids.EMPTY, washed, finished),
+                    new Step("wash_before_press", true, Fluids.WATER, fresh, fresh),
+                    new Step("press_before_wash", false, Fluids.EMPTY, pressed, pressed),
+                    new Step("wash_with_lava", true, Fluids.LAVA, pressed, pressed),
+                    new Step("press_finished", false, Fluids.EMPTY, finished, finished),
+                    new Step("wash_finished", true, Fluids.WATER, finished, finished)
+            )) tests.add(test("finishing." + step.name + "." + material.replace(':', '_'), "empty", 600, helper -> finish(helper, step)));
+        }
+        // this material's recipe is replaced by one with a single step
+        tests.add(test("finishing.steps_from_data_pack", "empty", 600, helper -> finish(helper, new Step("data_pack", false, Fluids.EMPTY,
+                other -> TestItems.unfinished("minting_gametest:token", 0), other -> TestItems.planchet("minting_gametest:token")))));
+        return tests;
+    }
+
+    private static void finish(GameTestHelper helper, Step step) {
+        helper.setBlock(LEFT, AllBlocks.DEPOT.get());
+        if (step.spout) spout(helper, LEFT, step.fluid);
+        else press(helper, LEFT);
+        Runnable check = () -> assertHolds(helper, LEFT, step.output.apply(helper), 3);
+        helper.startSequence()
+                .thenIdle(READY)
+                .thenExecute(() -> insert(helper, LEFT, step.input.apply(helper).copyWithCount(3)))
+                .thenIdle(SETTLE)
+                .thenWaitUntil(check)
+                .thenIdle(SETTLE)
+                .thenExecute(check)
+                .thenSucceed();
+    }
+
     // Other machines
 
     /** Create Deco presses nuggets into its own coins, which minting used to get in the way of */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void createDecoStillPressesNuggets(GameTestHelper helper) {
         helper.setBlock(LEFT, AllBlocks.DEPOT.get());
-        helper.setBlock(LEFT.above(2), AllBlocks.MECHANICAL_PRESS.getDefaultState().setValue(HorizontalKineticBlock.HORIZONTAL_FACING, Direction.NORTH));
-        motor(helper, LEFT.above(2).north(), 128);
+        press(helper, LEFT);
         helper.runAfterDelay(READY, () -> insert(helper, LEFT, new ItemStack(TestItems.item("create:copper_nugget"), 2)));
         helper.succeedWhen(() -> assertHolds(helper, LEFT, new ItemStack(TestItems.item("createdeco:copper_coin")), 2));
     }
@@ -269,6 +325,20 @@ public class MintingLineTests {
                 .setValue(DirectionalAxisKineticBlock.AXIS_ALONG_FIRST_COORDINATE, false));
         motor(helper, target.above(2).north(), 128);
         helper.runAfterDelay(5, () -> deployerAt(helper, target).getPlayer().setItemInHand(InteractionHand.MAIN_HAND, held.copy()));
+    }
+
+    private static void press(GameTestHelper helper, BlockPos target) {
+        helper.setBlock(target.above(2), AllBlocks.MECHANICAL_PRESS.getDefaultState().setValue(HorizontalKineticBlock.HORIZONTAL_FACING, Direction.NORTH));
+        motor(helper, target.above(2).north(), 128);
+    }
+
+    /** Adds a Spout that never runs dry */
+    private static void spout(GameTestHelper helper, BlockPos target, Fluid fluid) {
+        helper.setBlock(target.above(2), AllBlocks.SPOUT.get());
+        helper.onEachTick(() -> {
+            IFluidHandler tank = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(target.above(2)), Direction.UP);
+            if (tank != null) tank.fill(new FluidStack(fluid, 1000), IFluidHandler.FluidAction.EXECUTE);
+        });
     }
 
     private static void motor(GameTestHelper helper, BlockPos pos, int speed) {

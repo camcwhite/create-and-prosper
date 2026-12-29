@@ -7,6 +7,7 @@ import ec.brooke.minting.Minting;
 import ec.brooke.minting.data.CoinMaterial;
 import ec.brooke.minting.data.MintingRegistries;
 import ec.brooke.minting.items.MintingItems;
+import ec.brooke.minting.items.PlanchetItem;
 import ec.brooke.minting.items.StrikingDieItem;
 import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
@@ -23,8 +24,8 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.Optional;
 
 /**
- * The two minting steps. A Deployer holding a punch cuts planchets from a metal sheet, and one holding a signed die
- * strikes a planchet into a coin.
+ * The first and last minting steps. A Deployer holding a punch cuts unfinished planchets from a metal sheet, and one
+ * holding a signed die strikes a finished planchet into a coin. {@link FinishingRecipe} is what happens in between.
  * <p>
  * Create applies recipes without passing them their inputs, so an ordinary recipe couldn't copy the design and
  * signature of the die. Instead, every search is answered with a new recipe made for the exact items involved.
@@ -46,12 +47,13 @@ public class DeployerMinting {
 
     private static Optional<RecipeHolder<DeployerApplicationRecipe>> blank(RegistryAccess registries, ItemStack sheet, ItemStack punch) {
         return CoinMaterial.resolve(registries, sheet).map(material ->
-                recipe("blanking", material.key(), sheet, punch, MintingItems.planchet(material.key(), material.value().planchets())));
+                recipe("blanking", material.key(), sheet, punch, FinishingRecipe.unfinished(material.key(), material.value().planchets())));
     }
 
     private static Optional<RecipeHolder<DeployerApplicationRecipe>> strike(RegistryAccess registries, ItemStack planchet, ItemStack die) {
         ResourceKey<CoinMaterial> material = planchet.get(MintingComponents.MATERIAL);
         if (!planchet.is(MintingItems.PLANCHET) || material == null) return Optional.empty();
+        if (PlanchetItem.isUnfinished(planchet)) return Optional.empty();
         if (!registries.registryOrThrow(MintingRegistries.COIN_MATERIAL).containsKey(material)) return Optional.empty();
 
         ItemStack coin = MintingItems.COIN.toStack();

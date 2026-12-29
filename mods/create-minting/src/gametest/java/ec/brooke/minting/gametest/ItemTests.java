@@ -120,6 +120,8 @@ public class ItemTests {
         helper.assertValueEqual(coin.getHoverName(), Component.translatable("item.minting.coin.copper"), "coin name");
         helper.assertValueEqual(TestItems.planchet("brass").getHoverName(), Component.translatableWithFallback("planchet.minting.brass", "Brass Planchet"), "planchet name");
         helper.assertValueEqual(TestItems.planchet("minting_gametest:scrap").getHoverName().getString(), "Scrap Planchet", "untranslated planchet name");
+        helper.assertValueEqual(TestItems.unfinished("brass", 1).getHoverName(), Component.translatable("item.minting.planchet.unfinished", TestItems.planchet("brass").getHoverName()), "unfinished planchet name");
+        helper.assertTrue(TestItems.unfinished("brass", 1).isBarVisible() && !TestItems.planchet("brass").isBarVisible(), "only unfinished planchets should have a bar");
         helper.assertValueEqual(TestItems.punch().getHoverName(), Component.translatable("item.minting.blanking_punch"), "punch name");
         for (ItemStack stack : List.of(coin, MintingItems.COIN.toStack(), TestItems.planchet("nonexistent"), MintingItems.PLANCHET.toStack(), TestItems.die(TestItems.design(), "Alice"), TestItems.punch())) {
             helper.assertFalse(stack.getHoverName().getString().isEmpty(), stack + " has no name");

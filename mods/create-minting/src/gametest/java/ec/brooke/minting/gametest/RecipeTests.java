@@ -2,6 +2,7 @@ package ec.brooke.minting.gametest;
 
 import com.simibubi.create.AllRecipeTypes;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyRecipe;
 import ec.brooke.minting.Minting;
 import ec.brooke.minting.data.CoinMaterial;
 import ec.brooke.minting.data.MintingRegistries;
@@ -104,7 +105,7 @@ public class RecipeTests {
         helper.succeed();
     }
 
-    /** What recipe viewers get. Both steps of every material need one */
+    /** What recipe viewers get. Every step of every material needs one */
     @GameTest(template = "empty")
     public static void everyMaterialHasDisplayRecipes(GameTestHelper helper) {
         List<RecipeHolder<?>> display = displayRecipes(helper);
@@ -123,6 +124,14 @@ public class RecipeTests {
             helper.assertTrue(blanking.getFirst().getProcessedItem().test(TestItems.sheet(helper, name)), name + " blanking doesn't show its sheet");
             helper.assertTrue(blanking.getFirst().getRequiredHeldItem().test(TestItems.punch()), name + " blanking doesn't show the punch");
             helper.assertValueEqual(output(blanking.getFirst()).getCount(), material.value().planchets(), "planchets shown for " + name);
+
+            helper.assertTrue(ItemStack.isSameItemSameComponents(output(blanking.getFirst()), TestItems.unfinished(name, 0)), name + " blanking doesn't make unfinished planchets");
+
+            List<SequencedAssemblyRecipe> finishing = recipes(helper).stream().map(RecipeHolder::value).filter(SequencedAssemblyRecipe.class::isInstance).map(SequencedAssemblyRecipe.class::cast)
+                    .filter(recipe -> recipe.getIngredient().test(TestItems.unfinished(name, 0))).toList();
+            helper.assertValueEqual(finishing.size(), 1, "finishing recipes for " + name);
+            helper.assertFalse(finishing.getFirst().getIngredient().test(TestItems.planchet(name)), name + " can be finished again");
+            helper.assertTrue(ItemStack.matches(finishing.getFirst().getResultItem(helper.getLevel().registryAccess()), TestItems.planchet(name)), name + " finishing doesn't show its planchet");
 
             List<ItemApplicationRecipe> striking = display.stream().map(recipe -> (ItemApplicationRecipe) recipe.value())
                     .filter(recipe -> output(recipe).is(MintingItems.COIN) && output(recipe).get(MintingComponents.COIN_DESIGN) instanceof CoinDesign design && design.materialKey().equals(material.key())).toList();
@@ -149,16 +158,26 @@ public class RecipeTests {
             if (holder.value() instanceof ItemApplicationRecipe recipe)
                 helper.assertTrue(((ItemApplicationRecipe) decoded.value()).shouldKeepHeldItem() == recipe.shouldKeepHeldItem(), holder.id() + " changed whether it keeps the tool");
             helper.assertTrue(ItemStack.matches(decoded.value().getResultItem(registries), holder.value().getResultItem(registries)), holder.id() + " changed output when synced");
+            if (holder.value() instanceof SequencedAssemblyRecipe recipe) {
+                SequencedAssemblyRecipe other = (SequencedAssemblyRecipe) decoded.value();
+                helper.assertTrue(ItemStack.matches(other.getTransitionalItem(), recipe.getTransitionalItem()), holder.id() + " changed transitional item when synced");
+                helper.assertValueEqual(steps(other), steps(recipe), "steps of " + holder.id());
+            }
             helper.assertValueEqual(shown(decoded), shown(holder), "ingredients of " + holder.id());
         }
-        // the table, the punch and both steps of each material
-        helper.assertValueEqual(recipes.size(), 2 + 2 * materials(helper).size(), "minting recipes");
+        // the table, the punch and blanking, finishing and striking for each material
+        helper.assertValueEqual(recipes.size(), 2 + 3 * materials(helper).size(), "minting recipes");
         helper.succeed();
     }
 
     /** The items and components a recipe viewer would show in each slot */
     private static String shown(RecipeHolder<?> recipe) {
         return recipe.value().getIngredients().stream().map(ingredient -> Stream.of(ingredient.getItems()).map(stack -> stack + " " + stack.getComponentsPatch()).toList()).toList().toString();
+    }
+
+    private static String steps(SequencedAssemblyRecipe recipe) {
+        return recipe.getSequence().stream().map(step -> step.getRecipe().getType() + " " + step.getRecipe().getIngredients().stream().map(ingredient -> List.of(ingredient.getItems()).toString()).toList()
+                + step.getRecipe().getFluidIngredients().stream().map(fluid -> fluid.amount()).toList()).toList().toString();
     }
 
     static List<RecipeHolder<?>> displayRecipes(GameTestHelper helper) {

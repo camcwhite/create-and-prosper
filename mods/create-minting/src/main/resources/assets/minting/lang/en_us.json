@@ -24,6 +24,7 @@
   "item.minting.striking_die.ready": "Ready for a Deployer",
   "item.minting.striking_die.unsigned": "Unsigned - engrave it at an Engraving Table",
   "item.minting.planchet": "Coin Planchet",
+  "item.minting.planchet.unfinished": "Unfinished %s",
   "item.minting.blanking_punch": "Blanking Punch",
   "planchet.minting.copper": "Copper Planchet",
   "planchet.minting.iron": "Iron Planchet",
