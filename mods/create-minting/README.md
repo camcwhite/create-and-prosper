@@ -22,12 +22,11 @@ right click. The striking die is signed with your account, and engraving an exis
 Every step is done by a Create machine over a belt or depot:
 
 1. A Deployer holding a **blanking punch** cuts a metal sheet into four unfinished planchets.
-2. A Mechanical Press raises the rim of each planchet.
-3. A Spout washes it with 250 mB of water.
-4. A second Mechanical Press flattens it, which finishes the planchet.
-5. A Deployer holding your **signed die** strikes the planchet into a coin.
+2. A Spout washes each planchet with 250 mB of water.
+3. A Mechanical Press flattens it, which finishes the planchet.
+4. A Deployer holding your **signed die** strikes the planchet into a coin.
 
-Unfinished planchets have a progress bar, and their tooltip lists the steps that are left. Neither tool is used up. One belt running under all five
+Unfinished planchets have a progress bar, and their tooltip lists the steps that are left. Neither tool is used up. One belt running under all four
 machines makes a complete mint.
 
 <p>
@@ -64,4 +63,4 @@ Add `data/<namespace>/minting/material/<name>.json` to a data pack:
 translates `planchet.<namespace>.<name>`.
 
 New materials go through the same steps. To change the steps between blanking and striking, add a `create:sequenced_assembly` recipe named
-`minting:finishing/<namespace>/<name>`. [This one](src/gametest/resources/data/minting/recipe/finishing/minting_gametest/token.json) only presses the planchet once.
+`minting:finishing/<namespace>/<name>`. [This one](src/gametest/resources/data/minting/recipe/finishing/minting_gametest/token.json) leaves out the washing.

@@ -22,7 +22,7 @@
 ## 1. Design Goals
 
 1. **100% survival, zero admin spawning:** Any player can craft an Engraving Table, carve a custom 10×10 emblem onto a hardened steel **Striking Die**, and mint their own currency. Legitimacy comes from the engraved signature and the economy backing it.
-2. **Create-native physical Mint:** Replace the GUI-only Coining Press with a 5-step Create line. A steel **Blanking Punch** cuts several unfinished **Planchets** from one metal sheet, each is pressed, washed and pressed again, then the signed Die strikes it into a coin. The Planchet is the only intermediate item.
+2. **Create-native physical Mint:** Replace the GUI-only Coining Press with a 4-step Create line. A steel **Blanking Punch** cuts several unfinished **Planchets** from one metal sheet, each is washed and pressed, then the signed Die strikes it into a coin. The Planchet is the only intermediate item.
 3. **Physical security boundary:** The player's signature (`minting:minter`) is locked onto the **Striking Die** at engraving time. Keeping the Die inside a Deployer means **the Mint building itself is the asset to protect**—stolen dies can produce counterfeits until the design is retired.
 4. **Clean Elysia denomination ladder:** Support **Copper, Iron, Gold, Brass**, and **Steel** coins out of the box (no netherite tier; netherite stays a store of value like diamonds), with datapack extensibility. Values are set by the economy, not by hard-coded conversion rates.
 5. **Fix upstream v1.0.0 bugs:** Patch the partial-pickup dupe/void bug and the dedicated-server `CoinItem.getName()` crash.
@@ -50,7 +50,7 @@ Every step is done by a Create machine on a belt or Depot. Minting uses no nugge
    │  Step 1, Blanking: Deployer holding a steel Blanking Punch (kept in hand)
    ▼
 4 × [Unfinished Planchet]  (minting:planchet, components: minting:material + create:sequenced_assembly)
-   │  Step 2, Finishing, once per planchet: Mechanical Press → Spout (250 mB water) → Mechanical Press
+   │  Step 2, Finishing, once per planchet: Spout (250 mB water) → Mechanical Press
    ▼
 [Coin Planchet]        (minting:planchet, component: minting:material)
    │  Step 3, Striking: Deployer holding the Signed Striking Die (kept in hand)
@@ -99,8 +99,8 @@ Cost: 1 steel ingot, 3 steel plates (4 steel ingots total) and 1 Create shaft. T
 - An optional per-material field `planchets_per_sheet` in the material JSON overrides the config for that material only, so a datapack can tune one tier.
 
 #### Step 2: Finishing
-- One `create:sequenced_assembly` recipe per material, `minting:finishing/<namespace>/<path>`: pressing (raise the rim), filling with 250 mB `#minecraft:water` (wash), pressing (flatten).
-- The planchet is its own transitional item, so there is no extra item. While it has Create's `create:sequenced_assembly` component it is named "Unfinished Copper Planchet" and shows Create's progress bar and next steps. The last press removes the component.
+- One `create:sequenced_assembly` recipe per material, `minting:finishing/<namespace>/<path>`: filling with 250 mB `#minecraft:water` (wash), then pressing (flatten). Cam chose this over a longer line with two presses, to keep it game-friendly.
+- The planchet is its own transitional item, so there is no extra item. While it has Create's `create:sequenced_assembly` component it is named "Unfinished Copper Planchet" and shows Create's progress bar and next steps. The press removes the component.
 - It runs once per planchet, not once per sheet, so every coin gets the full processing. Four planchets use one bucket of water.
 - The recipes are generated for every registered material, so datapack materials get them too. A datapack recipe with the same ID replaces the steps.
 - Create only supports pressing, filling, deploying and cutting in a sequenced assembly, so an Encased Fan can't be one of the steps.
@@ -113,7 +113,7 @@ Cost: 1 steel ingot, 3 steel plates (4 steel ingots total) and 1 Create shaft. T
 
 **Depot or belt?**
 - Either a **belt** or a **Depot** works for every step. Put the Deployer facing down, two blocks above the belt or Depot, in Use mode. Punch mode and a redstone lock both skip the recipe.
-- A single belt under Deployer (Punch), Press, Spout, Press and Deployer (Die) is the suggested mint line. The machines can be right next to each other. A Depot is fine for a small hand-fed mint.
+- A single belt under Deployer (Punch), Spout, Press and Deployer (Die) is the suggested mint line. The machines can be right next to each other. A Depot is fine for a small hand-fed mint.
 - A Deployer works one item per stroke and holds the rest of a stack, so the four planchets from one sheet are struck one after another automatically.
 - Striking produces the finished coin directly, and there is no imprinted-planchet item. It has to be the last step, because Create's sequenced assemblies can't copy the die's design and signature.
 
@@ -222,10 +222,10 @@ Create Deco's coins no longer conflict with minting, because Deco presses nugget
 - [x] No netherite coin material, netherite sheet, or `#c:plates/netherite` tag is registered.
 - [x] Changing `blanking.planchets_per_sheet`, or a material's own `planchets_per_sheet`, changes the output count.
 - [x] A Deployer holding a signed Die strikes each planchet on a belt or Depot into a custom-rendered `minting:coin` with the Die's `shape` and `minter` and the planchet's material. The Die is not consumed.
-- [x] Each planchet has to be pressed, washed with water and pressed, in that order. Lava doesn't wash it, and finished planchets are left alone.
+- [x] Each planchet has to be washed with water and then pressed, in that order. Lava doesn't wash it, and finished planchets are left alone.
 - [x] A signed Die does nothing to an unfinished planchet.
 - [x] An unsigned Die, or a planchet without `minting:material`, produces nothing and passes through.
-- [x] A belt line (Punch, Press, Spout, Press, Die) runs unattended and turns one sheet into four coins.
+- [x] A belt line (Punch, Spout, Press, Die) runs unattended and turns one sheet into four coins.
 - [x] JEI shows all steps, and no display-only recipe ever runs on a Deployer.
 - [x] No remaining minting recipe uses nuggets, and nuggets are ignored by the Punch. Create Deco's coin pressing still works if left enabled.
 - [x] Two coins with identical 10×10 designs from different engravers do **not** stack, and a Create List Filter (Respect Data ON) accepts only the genuine minter's coin.

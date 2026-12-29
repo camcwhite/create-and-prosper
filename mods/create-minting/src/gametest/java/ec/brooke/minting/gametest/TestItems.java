@@ -74,12 +74,12 @@ final class TestItems {
         return planchet;
     }
 
-    /** A planchet that this many of the three finishing steps have been done to */
+    /** A planchet that this many of the two finishing steps have been done to */
     static ItemStack unfinished(String material, int step) {
         ItemStack planchet = planchet(material);
         ResourceLocation id = material(material).location();
         planchet.set(AllDataComponents.SEQUENCED_ASSEMBLY, new SequencedAssembly(
-                ResourceLocation.fromNamespaceAndPath("minting", "finishing/" + id.getNamespace() + "/" + id.getPath()), step, step / 3f));
+                ResourceLocation.fromNamespaceAndPath("minting", "finishing/" + id.getNamespace() + "/" + id.getPath()), step, step / 2f));
         return planchet;
     }
 

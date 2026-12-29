@@ -21,7 +21,7 @@ import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import java.util.function.UnaryOperator;
 
 /**
- * Presses, washes and presses a freshly cut planchet, as one of Create's sequenced assemblies. The planchet is its own
+ * Washes and presses a freshly cut planchet, as one of Create's sequenced assemblies. The planchet is its own
  * transitional item: it is unfinished for as long as it has the component Create tracks progress with.
  * <p>
  * Data packs can replace the steps with a sequenced assembly recipe of the same id.
@@ -39,7 +39,6 @@ public class FinishingRecipe extends SequencedAssemblyRecipe {
         resultPool.add(new ProcessingOutput(finished, 1));
         loops = 1;
 
-        addStep(material, PressingRecipe::new, step -> step);
         addStep(material, FillingRecipe::new, step -> step.require(FluidTags.WATER, WATER));
         addStep(material, PressingRecipe::new, step -> step);
     }

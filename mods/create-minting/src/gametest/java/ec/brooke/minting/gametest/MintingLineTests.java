@@ -135,8 +135,8 @@ public class MintingLineTests {
     // Belts
 
     /** Sheets go in at x = 0, and whatever comes off the other end lands in a basin */
-    private static final BlockPos BELT_START = new BlockPos(0, 1, 2), PUNCHING = new BlockPos(2, 1, 2), PRESSING = new BlockPos(3, 1, 2), WASHING = new BlockPos(4, 1, 2),
-            FLATTENING = new BlockPos(5, 1, 2), STRIKING = new BlockPos(6, 1, 2), BELT_END = new BlockPos(7, 1, 2), BASIN = new BlockPos(8, 1, 2);
+    private static final BlockPos BELT_START = new BlockPos(0, 1, 2), PUNCHING = new BlockPos(2, 1, 2), WASHING = new BlockPos(3, 1, 2), PRESSING = new BlockPos(4, 1, 2),
+            STRIKING = new BlockPos(5, 1, 2), BELT_END = new BlockPos(7, 1, 2), BASIN = new BlockPos(8, 1, 2);
 
     @GameTestGenerator
     public static Collection<TestFunction> mintsOnBelts() {
@@ -154,9 +154,8 @@ public class MintingLineTests {
         int count = sheets * PER_SHEET;
         belt(helper);
         deployer(helper, PUNCHING, TestItems.punch());
-        press(helper, PRESSING);
         spout(helper, WASHING, Fluids.WATER);
-        press(helper, FLATTENING);
+        press(helper, PRESSING);
         deployer(helper, STRIKING, die);
         // nothing touches the line after the sheets are put on it
         helper.startSequence()
@@ -205,7 +204,7 @@ public class MintingLineTests {
                 new Rejection("unsigned_die", helper -> TestItems.die(TestItems.design(), null), planchet),
                 new Rejection("unengraved_die", helper -> TestItems.die(null, "Alice"), planchet),
                 new Rejection("fresh_planchet", die, helper -> TestItems.unfinished("gold", 0)),
-                new Rejection("almost_finished_planchet", die, helper -> TestItems.unfinished("gold", 2)),
+                new Rejection("almost_finished_planchet", die, helper -> TestItems.unfinished("gold", 1)),
                 new Rejection("planchet_without_material", die, helper -> MintingItems.PLANCHET.toStack()),
                 new Rejection("planchet_of_unknown_material", die, helper -> TestItems.planchet("nonexistent")),
                 new Rejection("sheet_under_die", die, helper -> TestItems.sheet(helper, "copper")),
@@ -266,15 +265,14 @@ public class MintingLineTests {
     public static Collection<TestFunction> finishes() {
         List<TestFunction> tests = new ArrayList<>();
         for (String material : List.of("copper", SCRAP)) {
-            Function<GameTestHelper, ItemStack> fresh = helper -> TestItems.unfinished(material, 0), pressed = helper -> TestItems.unfinished(material, 1),
-                    washed = helper -> TestItems.unfinished(material, 2), finished = helper -> TestItems.planchet(material);
+            Function<GameTestHelper, ItemStack> fresh = helper -> TestItems.unfinished(material, 0), washed = helper -> TestItems.unfinished(material, 1),
+                    finished = helper -> TestItems.planchet(material);
             for (Step step : List.of(
-                    new Step("first_press", false, Fluids.EMPTY, fresh, pressed),
-                    new Step("wash", true, Fluids.WATER, pressed, washed),
-                    new Step("second_press", false, Fluids.EMPTY, washed, finished),
-                    new Step("wash_before_press", true, Fluids.WATER, fresh, fresh),
-                    new Step("press_before_wash", false, Fluids.EMPTY, pressed, pressed),
-                    new Step("wash_with_lava", true, Fluids.LAVA, pressed, pressed),
+                    new Step("wash", true, Fluids.WATER, fresh, washed),
+                    new Step("press", false, Fluids.EMPTY, washed, finished),
+                    new Step("press_before_wash", false, Fluids.EMPTY, fresh, fresh),
+                    new Step("wash_twice", true, Fluids.WATER, washed, washed),
+                    new Step("wash_with_lava", true, Fluids.LAVA, fresh, fresh),
                     new Step("press_finished", false, Fluids.EMPTY, finished, finished),
                     new Step("wash_finished", true, Fluids.WATER, finished, finished)
             )) tests.add(test("finishing." + step.name + "." + material.replace(':', '_'), "empty", 600, helper -> finish(helper, step)));

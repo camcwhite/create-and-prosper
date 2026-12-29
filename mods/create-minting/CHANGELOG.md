@@ -3,8 +3,7 @@
 ## 1.3.0
 
 ### Changed
-- The blanking punch now cuts unfinished planchets. Each has to be pressed, washed with 250 mB of water in a Spout, and pressed again before a die can
-  strike it. Create's progress bar and tooltip show what is left to do, and there is no new item. Planchets made in earlier versions count as finished.
+- The blanking punch now cuts unfinished planchets. Each has to be washed with 250 mB of water in a Spout, then pressed, before a die can strike it. Create's progress bar and tooltip show what is left to do, and there is no new item. Planchets made in earlier versions count as finished.
 
 ### Added
 - Data packs can change these steps for a material, with a sequenced assembly recipe named `minting:finishing/<namespace>/<name>`.
