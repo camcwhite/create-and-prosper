@@ -76,13 +76,13 @@ public class RecipeTests {
         helper.succeed();
     }
 
-    /** Create skips ids with this suffix when it looks for a Deployer's recipe */
+    /** Create's JEI category hides ids with this suffix. {@link #displayRecipesNeverRun} checks that they aren't used */
     @GameTest(template = "empty")
-    public static void displayRecipesAreManualOnly(GameTestHelper helper) {
+    public static void displayRecipesAreShownInJei(GameTestHelper helper) {
         List<RecipeHolder<?>> display = displayRecipes(helper);
         helper.assertFalse(display.isEmpty(), "there are no display recipes");
         for (RecipeHolder<?> recipe : display)
-            helper.assertTrue(recipe.id().getPath().endsWith("_manual_only"), recipe.id() + " doesn't end in _manual_only");
+            helper.assertFalse(recipe.id().getPath().endsWith("_manual_only"), recipe.id() + " would be hidden");
         helper.succeed();
     }
 

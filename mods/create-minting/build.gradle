@@ -110,6 +110,18 @@ runs {
     }
 }
 
+// Create and Create Deco sometimes crash when they load at the same time in development ("Found unused register
+// callbacks"), so make the game load mods one by one. Released packs aren't affected.
+tasks.withType(JavaExec).matching { it.name in ['runClient', 'runServer', 'runGameTestServer'] }.configureEach {
+    def runName = name.substring(3).uncapitalize()
+    def config = file("run/${runName}/config/fml.toml")
+    doFirst {
+        def lines = config.exists() ? config.readLines().findAll { !it.startsWith('maxThreads') } : []
+        config.parentFile.mkdirs()
+        config.text = (['maxThreads = 1'] + lines).join('\n') + '\n'
+    }
+}
+
 // Sets up a dependency configuration called 'localRuntime'.
 // This configuration should be used instead of 'runtimeOnly' to declare
 // a dependency that will be present for runtime testing but that is
@@ -133,6 +145,7 @@ dependencies {
     localRuntime "maven.modrinth:cc-tweaked:${cc_tweaked_modrinth_version}"
     // Mods that aren't on a maven, such as TFMG Community Edition. Put their jars in libs, which git ignores
     localRuntime fileTree(dir: 'libs', include: '*.jar')
+    compileOnly "maven.modrinth:jei:${jei_modrinth_version}"
     localRuntime "maven.modrinth:jei:${jei_modrinth_version}"
     gametestCompileOnly "maven.modrinth:cc-tweaked:${cc_tweaked_modrinth_version}"
     compileOnly("com.tterrag.registrate:Registrate:${registrate_version}") { transitive = false }
