@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+### Fixed
+- Planchets, coins and the striking die couldn't be found by searching in JEI. Planchets and the die are now in the creative tabs too.
+
 ## 1.2.0
 
 ### Added

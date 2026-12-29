@@ -76,6 +76,24 @@ public class RecipeTests {
         helper.succeed();
     }
 
+    /** Recipe viewers only list items that are in a creative tab */
+    @GameTest(template = "empty")
+    public static void itemsAreInCreativeTabs(GameTestHelper helper) {
+        var parameters = new net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters(
+                helper.getLevel().enabledFeatures(), false, helper.getLevel().registryAccess());
+        var tabs = net.minecraft.core.registries.BuiltInRegistries.CREATIVE_MODE_TAB;
+        var ingredients = tabs.getOrThrow(net.minecraft.world.item.CreativeModeTabs.INGREDIENTS);
+        var tools = tabs.getOrThrow(net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES);
+        ingredients.buildContents(parameters);
+        tools.buildContents(parameters);
+
+        for (var material : materials(helper).holders().toList())
+            helper.assertTrue(ingredients.contains(MintingItems.planchet(material.key(), 1)), material.key().location() + " planchet is missing");
+        helper.assertTrue(tools.contains(MintingItems.STRIKING_DIE.toStack()), "striking die is missing");
+        helper.assertTrue(tools.contains(MintingItems.BLANKING_PUNCH.toStack()), "blanking punch is missing");
+        helper.succeed();
+    }
+
     /** Create's JEI category hides ids with this suffix. {@link #displayRecipesNeverRun} checks that they aren't used */
     @GameTest(template = "empty")
     public static void displayRecipesAreShownInJei(GameTestHelper helper) {

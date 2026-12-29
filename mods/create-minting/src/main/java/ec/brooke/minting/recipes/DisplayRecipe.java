@@ -4,10 +4,8 @@ import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
 import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipeParams;
 import ec.brooke.minting.Minting;
-import ec.brooke.minting.data.Bitmap;
 import ec.brooke.minting.data.MintingRegistries;
 import ec.brooke.minting.items.MintingItems;
-import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.ResourceLocation;
@@ -67,13 +65,11 @@ public class DisplayRecipe extends DeployerApplicationRecipe {
         registries.lookupOrThrow(MintingRegistries.COIN_MATERIAL).listElements().forEach(material -> {
             add(manager, recipes, DeployerMinting.idOf("blanking", material.key()),
                     material.value().ingredient(), Ingredient.of(MintingItems.BLANKING_PUNCH),
-                    DeployerMinting.planchet(material.key(), material.value().planchets()));
+                    MintingItems.planchet(material.key(), material.value().planchets()));
 
-            ItemStack coin = MintingItems.COIN.toStack();
-            coin.set(MintingComponents.COIN_DESIGN, new CoinDesign(material.key(), Bitmap.DEFAULT));
             add(manager, recipes, DeployerMinting.idOf("striking", material.key()),
                     DataComponentIngredient.of(false, MintingComponents.MATERIAL, material.key(), MintingItems.PLANCHET),
-                    Ingredient.of(MintingItems.STRIKING_DIE), coin);
+                    Ingredient.of(MintingItems.STRIKING_DIE), MintingItems.exampleCoin(material.key()));
         });
 
         manager.replaceRecipes(recipes);

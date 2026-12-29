@@ -46,7 +46,7 @@ public class DeployerMinting {
 
     private static Optional<RecipeHolder<DeployerApplicationRecipe>> blank(RegistryAccess registries, ItemStack sheet, ItemStack punch) {
         return CoinMaterial.resolve(registries, sheet).map(material ->
-                recipe("blanking", material.key(), sheet, punch, planchet(material.key(), material.value().planchets())));
+                recipe("blanking", material.key(), sheet, punch, MintingItems.planchet(material.key(), material.value().planchets())));
     }
 
     private static Optional<RecipeHolder<DeployerApplicationRecipe>> strike(RegistryAccess registries, ItemStack planchet, ItemStack die) {
@@ -70,12 +70,6 @@ public class DeployerMinting {
                 .toolNotConsumed()
                 .output(output)
                 .build());
-    }
-
-    static ItemStack planchet(ResourceKey<CoinMaterial> material, int count) {
-        ItemStack planchet = MintingItems.PLANCHET.toStack(count);
-        planchet.set(MintingComponents.MATERIAL, material);
-        return planchet;
     }
 
     static ResourceLocation idOf(String step, ResourceKey<CoinMaterial> material) {

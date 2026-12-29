@@ -1,6 +1,7 @@
 package ec.brooke.minting.compat;
 
 import ec.brooke.minting.Minting;
+import ec.brooke.minting.data.MintingRegistries;
 import ec.brooke.minting.items.MintingItems;
 import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
@@ -8,7 +9,10 @@ import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.ingredients.subtypes.ISubtypeInterpreter;
 import mezz.jei.api.ingredients.subtypes.UidContext;
+import mezz.jei.api.registration.IExtraIngredientRegistration;
 import mezz.jei.api.registration.ISubtypeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -32,6 +36,15 @@ public class MintingJeiPlugin implements IModPlugin {
             @Nullable CoinDesign design = stack.get(MintingComponents.COIN_DESIGN);
             return design == null ? null : design.materialKey();
         }));
+    }
+
+    /** Coins aren't in a creative tab, as real ones are always signed, but they should still be searchable */
+    @Override
+    public void registerExtraIngredients(@NotNull IExtraIngredientRegistration registration) {
+        @Nullable ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
+        registration.addExtraItemStacks(level.registryAccess().lookupOrThrow(MintingRegistries.COIN_MATERIAL).listElements()
+                .map(material -> MintingItems.exampleCoin(material.key())).toList());
     }
 
     private record ByMaterial(Function<ItemStack, Object> material) implements ISubtypeInterpreter<ItemStack> {
