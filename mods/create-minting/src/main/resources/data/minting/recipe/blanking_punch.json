@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "P#P",
+    " P "
+  ],
+  "key": {
+    "S": {
+      "tag": "c:ingots/steel"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "#": {
+      "item": "create:shaft"
+    }
+  },
+  "result": {
+    "id": "minting:blanking_punch",
+    "count": 1
+  }
+}

@@ -8,7 +8,6 @@
   "item.minting.coin.gold": "Gold Coin",
   "item.minting.coin.iron": "Iron Coin",
   "item.minting.coin.copper": "Copper Coin",
-  "item.minting.coin.netherite": "Netherite Coin",
   "command.minting.render.enable.enabled": "Custom coin rendering enabled",
   "command.minting.render.enable.disabled": "Custom coin rendering disabled",
   "command.minting.render.rebuild.success": "Rebuilt coin rendering cache",
@@ -25,7 +24,10 @@
   "item.minting.striking_die.ready": "Ready for a Deployer",
   "item.minting.striking_die.unsigned": "Unsigned - engrave it at an Engraving Table",
   "item.minting.planchet": "Coin Planchet",
-  "item.minting.planchet.of": "%s Planchet",
-  "item.minting.imprinted_planchet": "Imprinted Planchet",
-  "item.minting.imprinted_planchet.of": "Imprinted %s Planchet"
+  "item.minting.blanking_punch": "Blanking Punch",
+  "planchet.minting.copper": "Copper Planchet",
+  "planchet.minting.iron": "Iron Planchet",
+  "planchet.minting.gold": "Gold Planchet",
+  "planchet.minting.brass": "Brass Planchet",
+  "planchet.minting.steel": "Steel Planchet"
 }

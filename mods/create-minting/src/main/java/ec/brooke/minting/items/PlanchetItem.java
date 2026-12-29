@@ -1,46 +1,30 @@
 package ec.brooke.minting.items;
 
 import ec.brooke.minting.data.CoinMaterial;
-import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
-import ec.brooke.minting.items.components.Signature;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
+import org.apache.commons.lang3.text.WordUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.List;
-
-/** An unfinished coin, either blank (has a material) or imprinted (has a design and minter) */
+/** A blank metal disc, ready to be struck into a coin */
 public class PlanchetItem extends Item {
     public PlanchetItem(Properties properties) {
         super(properties);
     }
 
-    private static @Nullable ResourceKey<CoinMaterial> materialOf(ItemStack stack) {
-        @Nullable CoinDesign design = stack.get(MintingComponents.COIN_DESIGN);
-        return design != null ? design.materialKey() : stack.get(MintingComponents.MATERIAL);
-    }
-
+    /** Named by translation key, or after the material's id if a data pack's material has no translation */
     @Override
     public @NotNull Component getName(@NotNull ItemStack stack) {
-        @Nullable ResourceKey<CoinMaterial> material = materialOf(stack);
+        @Nullable ResourceKey<CoinMaterial> material = stack.get(MintingComponents.MATERIAL);
         if (material == null) return super.getName(stack);
-        return CoinMaterial.nameOf(material)
-                .<Component>map(name -> Component.translatable(getDescriptionId(stack) + ".of", name))
-                .orElseGet(() -> super.getName(stack));
-    }
 
-    @Override
-    public void appendHoverText(
-            @NotNull ItemStack stack, @NotNull TooltipContext context, @NotNull List<Component> tooltip, @NotNull TooltipFlag tooltipFlag
-    ) {
-        @Nullable Signature minter = stack.get(MintingComponents.MINTER);
-        if (minter != null) tooltip.add(Component.translatableEscape("item.minting.striking_die.minter", minter.name())
-                .withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        ResourceLocation id = material.location();
+        String fallback = WordUtils.capitalize(id.getPath().replace('_', ' ').replace('/', ' ')) + " Planchet";
+        return Component.translatableWithFallback(id.toLanguageKey("planchet"), fallback);
     }
 }

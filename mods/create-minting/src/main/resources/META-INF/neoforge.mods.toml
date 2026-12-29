@@ -34,17 +34,9 @@ A fork of Minting - Custom Coins by brooke-ec.
     ordering="AFTER"
     side="BOTH"
 
-# Only provides steel ingots and nuggets through common tags
+# Only provides steel ingots and plates through common tags
 [[dependencies.${mod_id}]]
     modId="tfmg"
-    type="optional"
-    versionRange="*"
-    ordering="AFTER"
-    side="BOTH"
-
-# Only provides netherite nuggets through common tags
-[[dependencies.${mod_id}]]
-    modId="createdeco"
     type="optional"
     versionRange="*"
     ordering="AFTER"

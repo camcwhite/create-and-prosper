@@ -51,7 +51,6 @@ public class CoinOverride extends BakedModelWrapper<BakedModel> {
 
         wrap(event, "coin", CoinStyle.COIN);
         wrap(event, "planchet", CoinStyle.PLANCHET);
-        wrap(event, "imprinted_planchet", CoinStyle.IMPRINTED);
     }
 
     private static void wrap(ModelEvent.ModifyBakingResult event, String item, CoinStyle style) {

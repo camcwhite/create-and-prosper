@@ -3,7 +3,7 @@
     "translate": "item.minting.coin.steel"
   },
   "ingredient": {
-    "tag": "c:nuggets/steel"
+    "tag": "c:plates/steel"
   },
   "texture": "minting:item/coin/steel",
   "light": 12963025,
