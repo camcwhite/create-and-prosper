@@ -17,10 +17,16 @@ dimension, terrain, weather, creatures and dangers, plus planet suits and ship m
 
 *Complemento de Create: Cosmonautics que añade planetas aterrizables.*
 
+## About this fork
+This is a modified version of [Planetary Expansion](https://github.com/Antme08s/planetary_expansion) by Antme08, based on
+1.0.5.3 (branch `cosmonautics-26.12`, commit `59588a1`) and changed for the Create and Prosper pack since 2026-12-28. It uses
+Create: Split the Atom and Create: The Factory Must Grow in place of Create: Nuclear. [CHANGELOG.md](CHANGELOG.md) lists the
+changes. Please don't report problems with this fork to the original author.
+
 ## Requirements (to play)
-- Minecraft 1.21.1 + NeoForge 21.1
+- Minecraft 1.21.1 + NeoForge 21.1.252+
 - Create 6.0+, Create: Cosmonautics, Sable
-- Create: Nuclear, Create: Deep Seas
+- Create: Split the Atom 0.7+, Create: The Factory Must Grow (Community Edition) 1.3+, Create: Deep Seas 3.4+
 
 ## Repository layout
 | Path | What it is |
@@ -35,13 +41,14 @@ dimension, terrain, weather, creatures and dangers, plus planet suits and ship m
 | `tools/structures/` | Structure templates and the scripts that prepare them |
 
 ## Building
-You need **Python 3.11+** (with `Pillow` and `numpy` for the design scripts), **JDK 21** and `zip`.
+You need **Python 3.11+** (with `Pillow`, `numpy` and `scipy`) and **JDK 21**.
 
-1. **Vanilla data:** extract `data/` from the Minecraft 1.21.1 client jar into a folder (e.g. `vanilla/data/...`).
-2. **Generate the resources:**
+1. **Vanilla data:** extract `data/` and `assets/` from the Minecraft 1.21.1 client jar into a folder (e.g. `vanilla/data/...`).
+2. **Carry generator changes over to the resources.** Edit `tools/generate.py`, never `src/main/resources` alone. Don't
+   regenerate the whole folder either: upstream has edited it by hand since 1.0.5.1, and that would undo those edits
+   (mixins, machine tooltips, models). This merges only what your change produces, compared with the last commit:
    ```bash
-   rm -rf src/main/resources
-   python3 -I tools/generate.py <vanilla_folder> src/main/resources
+   python3 -I tools/sync_resources.py <vanilla_folder>
    python3 -I tools/validate.py src/main/resources <vanilla_folder> <cosmonautics_jar_extracted>
    ```
 3. **Compile and package** (the `libraries` folder of a NeoForge 1.21.1 install, e.g. a CurseForge instance, provides
@@ -61,7 +68,7 @@ The mod works with shaders. The development setup used a personally patched copy
 
 ## License
 [GPL-3.0-or-later](LICENSE). Create: Cosmonautics is GPL-3.0; this add-on extends its classes and uses mixins.
-Not affiliated with the Create, Cosmonautics, Sable, Create: Nuclear or Create: Deep Seas teams.
+Not affiliated with the Create, Cosmonautics, Sable, Split the Atom, TFMG, Create: Nuclear or Create: Deep Seas teams.
 Dependencies are **not** bundled: download them from their official pages.
 
 Author: Antme08
