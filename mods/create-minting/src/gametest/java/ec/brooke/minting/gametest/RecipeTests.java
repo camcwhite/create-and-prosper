@@ -1,0 +1,166 @@
+package ec.brooke.minting.gametest;
+
+import com.simibubi.create.AllRecipeTypes;
+import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
+import ec.brooke.minting.Minting;
+import ec.brooke.minting.data.CoinMaterial;
+import ec.brooke.minting.data.MintingRegistries;
+import ec.brooke.minting.items.MintingItems;
+import ec.brooke.minting.items.components.CoinDesign;
+import ec.brooke.minting.items.components.MintingComponents;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.neoforged.neoforge.network.connection.ConnectionType;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+@GameTestHolder(MintingGameTests.MODID)
+@PrefixGameTestTemplate(false)
+public class RecipeTests {
+    @GameTest(template = "empty")
+    public static void punchIsCraftable(GameTestHelper helper) {
+        ItemStack shaft = new ItemStack(TestItems.item("create:shaft"));
+        for (Holder<Item> ingot : tag("ingots/steel"))
+            for (Holder<Item> plate : tag("plates/steel")) {
+                ItemStack s = new ItemStack(ingot), p = new ItemStack(plate), no = ItemStack.EMPTY;
+                CraftingInput grid = CraftingInput.of(3, 3, List.of(no, s, no, p, shaft, p, no, p, no));
+                ItemStack result = helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel())
+                        .map(recipe -> recipe.value().assemble(grid, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
+                helper.assertTrue(ItemStack.matches(result, TestItems.punch()), s + " and " + p + " made " + result);
+            }
+        helper.assertValueEqual(TestItems.punch().getMaxStackSize(), 1, "punch stack size");
+        helper.assertFalse(TestItems.punch().isDamageableItem(), "punch shouldn't wear out");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void netheriteIsNotAMaterial(GameTestHelper helper) {
+        for (var material : materials(helper).holders().toList()) {
+            helper.assertFalse(material.key().location().getPath().contains("netherite"), "found " + material.key());
+            for (Item item : List.of(Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_BLOCK))
+                helper.assertFalse(material.value().ingredient().test(new ItemStack(item)), material.key() + " accepts " + item);
+        }
+        List<Holder<Item>> sheets = tag("plates/netherite");
+        helper.assertTrue(sheets.isEmpty(), "#c:plates/netherite contains " + sheets);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void nuggetsAreUnused(GameTestHelper helper) {
+        List<ItemStack> nuggets = tag("nuggets").stream().map(ItemStack::new).toList();
+        helper.assertFalse(nuggets.isEmpty(), "no nuggets to test with");
+        for (ItemStack nugget : nuggets) {
+            helper.assertFalse(BuiltInRegistries.ITEM.getKey(nugget.getItem()).getNamespace().equals(Minting.MODID), nugget + " should be removed");
+            helper.assertTrue(CoinMaterial.resolve(helper.getLevel().registryAccess(), nugget).isEmpty(), nugget + " can be blanked");
+            for (RecipeHolder<?> recipe : recipes(helper))
+                helper.assertFalse(recipe.value().getIngredients().stream().anyMatch(ingredient -> ingredient.test(nugget)), recipe.id() + " uses " + nugget);
+        }
+        helper.succeed();
+    }
+
+    /** Create skips ids with this suffix when it looks for a Deployer's recipe */
+    @GameTest(template = "empty")
+    public static void displayRecipesAreManualOnly(GameTestHelper helper) {
+        List<RecipeHolder<?>> display = displayRecipes(helper);
+        helper.assertFalse(display.isEmpty(), "there are no display recipes");
+        for (RecipeHolder<?> recipe : display)
+            helper.assertTrue(recipe.id().getPath().endsWith("_manual_only"), recipe.id() + " doesn't end in _manual_only");
+        helper.succeed();
+    }
+
+    /** What recipe viewers get. Both steps of every material need one */
+    @GameTest(template = "empty")
+    public static void everyMaterialHasDisplayRecipes(GameTestHelper helper) {
+        List<RecipeHolder<?>> display = displayRecipes(helper);
+        for (RecipeHolder<?> recipe : display) {
+            helper.assertTrue(((ItemApplicationRecipe) recipe.value()).shouldKeepHeldItem(), recipe.id() + " should show that the tool is kept");
+        }
+        // these would also work by hand
+        for (RecipeHolder<?> recipe : recipes(helper))
+            helper.assertFalse(recipe.value().getType() == AllRecipeTypes.ITEM_APPLICATION.getType(), recipe.id() + " works by hand");
+
+        for (var material : materials(helper).holders().toList()) {
+            String name = material.key().location().toString();
+            List<ItemApplicationRecipe> blanking = display.stream().map(recipe -> (ItemApplicationRecipe) recipe.value())
+                    .filter(recipe -> output(recipe).is(MintingItems.PLANCHET) && material.key().equals(output(recipe).get(MintingComponents.MATERIAL))).toList();
+            helper.assertValueEqual(blanking.size(), 1, "blanking recipes for " + name);
+            helper.assertTrue(blanking.getFirst().getProcessedItem().test(TestItems.sheet(helper, name)), name + " blanking doesn't show its sheet");
+            helper.assertTrue(blanking.getFirst().getRequiredHeldItem().test(TestItems.punch()), name + " blanking doesn't show the punch");
+            helper.assertValueEqual(output(blanking.getFirst()).getCount(), material.value().planchets(), "planchets shown for " + name);
+
+            List<ItemApplicationRecipe> striking = display.stream().map(recipe -> (ItemApplicationRecipe) recipe.value())
+                    .filter(recipe -> output(recipe).is(MintingItems.COIN) && output(recipe).get(MintingComponents.COIN_DESIGN) instanceof CoinDesign design && design.materialKey().equals(material.key())).toList();
+            helper.assertValueEqual(striking.size(), 1, "striking recipes for " + name);
+            helper.assertTrue(striking.getFirst().getProcessedItem().test(TestItems.planchet(name)), name + " striking doesn't show its planchet");
+            helper.assertTrue(List.of(striking.getFirst().getRequiredHeldItem().getItems()).stream().anyMatch(stack -> stack.is(MintingItems.STRIKING_DIE)), name + " striking doesn't show a die");
+            helper.assertValueEqual(output(striking.getFirst()).getCount(), 1, "coins shown for " + name);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void recipesSyncToClients(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        List<RecipeHolder<?>> recipes = recipes(helper);
+        for (RecipeHolder<?> holder : recipes) {
+            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries, ConnectionType.NEOFORGE);
+            RecipeHolder.STREAM_CODEC.encode(buffer, holder);
+            RecipeHolder<?> decoded = RecipeHolder.STREAM_CODEC.decode(buffer);
+            helper.assertValueEqual(buffer.readableBytes(), 0, "bytes left after " + holder.id());
+            helper.assertValueEqual(decoded.id(), holder.id(), "id");
+            helper.assertTrue(decoded.value().getType() == holder.value().getType(), holder.id() + " changed type when synced");
+            helper.assertTrue(decoded.value().getSerializer() == holder.value().getSerializer(), holder.id() + " changed serializer when synced");
+            if (holder.value() instanceof ItemApplicationRecipe recipe)
+                helper.assertTrue(((ItemApplicationRecipe) decoded.value()).shouldKeepHeldItem() == recipe.shouldKeepHeldItem(), holder.id() + " changed whether it keeps the tool");
+            helper.assertTrue(ItemStack.matches(decoded.value().getResultItem(registries), holder.value().getResultItem(registries)), holder.id() + " changed output when synced");
+            helper.assertValueEqual(shown(decoded), shown(holder), "ingredients of " + holder.id());
+        }
+        // the table, the punch and both steps of each material
+        helper.assertValueEqual(recipes.size(), 2 + 2 * materials(helper).size(), "minting recipes");
+        helper.succeed();
+    }
+
+    /** The items and components a recipe viewer would show in each slot */
+    private static String shown(RecipeHolder<?> recipe) {
+        return recipe.value().getIngredients().stream().map(ingredient -> Stream.of(ingredient.getItems()).map(stack -> stack + " " + stack.getComponentsPatch()).toList()).toList().toString();
+    }
+
+    static List<RecipeHolder<?>> displayRecipes(GameTestHelper helper) {
+        return recipes(helper).stream().filter(recipe -> recipe.value().getType() == AllRecipeTypes.DEPLOYING.getType()).toList();
+    }
+
+    private static List<RecipeHolder<?>> recipes(GameTestHelper helper) {
+        return helper.getLevel().getRecipeManager().getRecipes().stream().filter(recipe -> recipe.id().getNamespace().equals(Minting.MODID)).toList();
+    }
+
+    private static ItemStack output(ItemApplicationRecipe recipe) {
+        return recipe.getRollableResults().getFirst().getStack();
+    }
+
+    private static Registry<CoinMaterial> materials(GameTestHelper helper) {
+        return helper.getLevel().registryAccess().registryOrThrow(MintingRegistries.COIN_MATERIAL);
+    }
+
+    private static List<Holder<Item>> tag(String path) {
+        TagKey<Item> tag = TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
+        return BuiltInRegistries.ITEM.getTag(tag).map(HolderSet.Named::stream).map(Stream::toList).orElse(List.of());
+    }
+}
