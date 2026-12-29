@@ -1,17 +1,23 @@
 package dev.antme08.planetaryexpansion.nitrogen;
 
 import dev.antme08.planetaryexpansion.PlanetaryExpansion;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.SoundActions;
@@ -51,8 +57,24 @@ public final class LiquidNitrogen {
     public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing> FLOWING =
             FLUIDS.register("flowing_liquid_nitrogen", () -> new BaseFlowingFluid.Flowing(LiquidNitrogen.properties()));
 
-    public static final DeferredBlock<LiquidBlock> BLOCK = BLOCKS.register("liquid_nitrogen", () -> new LiquidBlock(SOURCE.get(),
+    public static final DeferredBlock<LiquidBlock> BLOCK = BLOCKS.register("liquid_nitrogen", () -> new NitrogenBlock(SOURCE.get(),
             BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).mapColor(MapColor.ICE)));
+
+    /** It boils all the time, so wisps of cold vapour drift off the open surface. */
+    private static final class NitrogenBlock extends LiquidBlock {
+        NitrogenBlock(FlowingFluid fluid, Properties properties) {
+            super(fluid, properties);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            super.animateTick(state, level, pos, random);
+            if (random.nextInt(4) != 0 || !level.getBlockState(pos.above()).isAir()) return;
+            level.addParticle(ParticleTypes.CLOUD, pos.getX() + random.nextDouble(),
+                    pos.getY() + state.getFluidState().getOwnHeight() + 0.1, pos.getZ() + random.nextDouble(),
+                    (random.nextDouble() - 0.5) * 0.04, 0.005, (random.nextDouble() - 0.5) * 0.04);
+        }
+    }
 
     public static final DeferredItem<BucketItem> BUCKET = ITEMS.register("liquid_nitrogen_bucket",
             () -> new BucketItem(SOURCE.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1)));
