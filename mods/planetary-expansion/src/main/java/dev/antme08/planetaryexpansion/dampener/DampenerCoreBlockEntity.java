@@ -1,5 +1,6 @@
 package dev.antme08.planetaryexpansion.dampener;
 
+import dev.antme08.planetaryexpansion.coolant.CoolantGrade;
 import dev.antme08.planetaryexpansion.PlanetaryExpansion;
 import dev.devce.rocketnautics.content.orbit.DeepSpaceData;
 import dev.devce.rocketnautics.content.orbit.DeepSpaceInstance;
@@ -14,7 +15,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -26,12 +26,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -47,7 +45,6 @@ import java.util.List;
  */
 public class DampenerCoreBlockEntity extends BlockEntity {
     private static final ResourceLocation DEEP_SPACE = ResourceLocation.fromNamespaceAndPath("rocketnautics", "deep_space");
-    private static final TagKey<Fluid> NITROGEN = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "nitrogen"));
 
     public static final int TANK_CAPACITY = 8000;
     /** Ticks para cargar del todo con una entrada a 256 RPM (30 s). Escala con la velocidad. */
@@ -55,7 +52,7 @@ public class DampenerCoreBlockEntity extends BlockEntity {
 
     /** Refrigerantes: ticks para enfriarse del todo y mB gastados en un enfriamiento completo. */
     public enum Coolant {
-        AIR(12000, 0), WATER(3600, 4000), NITROGEN(900, 1000);
+        AIR(12000, 0), WATER(3600, 4000), COOLING_FLUID(1800, 2000), NITROGEN(900, 1000);
         final double ticks, mbPerCycle;
 
         Coolant(double ticks, double mbPerCycle) {
@@ -99,7 +96,8 @@ public class DampenerCoreBlockEntity extends BlockEntity {
 
     public static Coolant coolantOf(FluidStack stack) {
         if (stack == null || stack.isEmpty()) return Coolant.AIR;
-        if (stack.is(NITROGEN)) return Coolant.NITROGEN;
+        CoolantGrade grade = CoolantGrade.of(stack);
+        if (grade != null) return grade == CoolantGrade.NITROGEN ? Coolant.NITROGEN : Coolant.COOLING_FLUID;
         if (stack.is(FluidTags.WATER)) return Coolant.WATER;
         return Coolant.AIR;
     }

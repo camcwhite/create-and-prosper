@@ -187,9 +187,9 @@ public final class Warp {
         var tr = onSurface(level) ? null : dev.antme08.planetaryexpansion.transporter.SpaceTransporterBlockEntity.findFor(level, p.console());
         int descend = tr == null ? -1 : tr.descendStatus(level, p.target()).ordinal();
         NavStatusPayload out = drive == null
-                ? new NavStatusPayload(p.console(), WarpStatus.NO_DRIVE.ordinal(), 0, 0, 0, 0, "", false, false, descend)
+                ? new NavStatusPayload(p.console(), WarpStatus.NO_DRIVE.ordinal(), 0, 0, 0, 1, 0, "", false, false, descend)
                 : new NavStatusPayload(p.console(), drive.status(level).ordinal(), (float) drive.charge(), (float) drive.heat(),
-                drive.nitrogen(), (float) drive.rpm(), drive.currentOrbit(level), drive.isStellar(), false, descend);
+                drive.coolant(), drive.grade().cost, (float) drive.rpm(), drive.currentOrbit(level), drive.isStellar(), false, descend);
         PacketDistributor.sendToPlayer(player, out);
     }
 

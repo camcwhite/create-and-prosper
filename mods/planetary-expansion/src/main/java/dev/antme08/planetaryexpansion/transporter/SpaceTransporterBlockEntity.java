@@ -2,6 +2,7 @@ package dev.antme08.planetaryexpansion.transporter;
 
 import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
 import dev.antme08.planetaryexpansion.PlanetaryExpansion;
+import dev.antme08.planetaryexpansion.coolant.CoolantGrade;
 import dev.antme08.planetaryexpansion.warp.NavStatusPayload;
 import dev.antme08.planetaryexpansion.warp.Warp;
 import dev.antme08.planetaryexpansion.warp.WarpDriveBlockEntity;
@@ -19,7 +20,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -27,10 +27,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import org.joml.Vector3d;
@@ -41,12 +39,11 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Transportador espacial. Se carga con un eje de Create (a 256 RPM tarda {@value #FULL_CHARGE_TICKS_AT_256} ticks) y cada
- * subida gasta {@value #LAUNCH_MB} mB de nitrógeno líquido (el salto del motor de distorsión, 4000). Solo funciona en la
+ * subida gasta {@value #LAUNCH_MB} mB de nitrógeno líquido, o el doble de otro refrigerante (el salto del motor de distorsión, 4000). Solo funciona en la
  * superficie de un planeta, montado en una nave, y solo para subir a la órbita de ese mismo planeta: el destino y la altura
  * se eligen en el mapa de la consola de navegación de la nave.
  */
 public class SpaceTransporterBlockEntity extends KineticBlockEntity {
-    private static final TagKey<Fluid> NITROGEN = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "nitrogen"));
     private static final ResourceLocation DEEP_SPACE = ResourceLocation.fromNamespaceAndPath("rocketnautics", "deep_space");
 
     public static final int TANK_CAPACITY = 8000;
@@ -58,7 +55,7 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
     private double charge;
     private double lastRpm;
     private double sentCharge = -1;
-    private final FluidTank tank = new FluidTank(TANK_CAPACITY, s -> s.is(NITROGEN)) {
+    private final FluidTank tank = new FluidTank(TANK_CAPACITY, CoolantGrade::isCoolant) {
         @Override
         protected void onContentsChanged() {
             setChanged();
@@ -74,8 +71,9 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
         return tank;
     }
 
-    public int nitrogen() {
-        return tank.getFluidAmount();
+    /** Fluid that a launch or a descent uses, with the coolant in the tank. */
+    private int launchCost() {
+        return LAUNCH_MB * CoolantGrade.inTank(tank.getFluid()).cost;
     }
 
     // ------------------------------------------------------------------ tick
@@ -158,7 +156,7 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
         ServerSubLevel ship = Warp.shipAt(level, worldPosition);
         if (ship != null && SpaceLaunch.isPending(ship)) return WarpStatus.JUMPING;
         if (charge < 1.0) return lastRpm > 0 ? WarpStatus.CHARGING : WarpStatus.NO_ROTATION;
-        if (tank.getFluidAmount() < LAUNCH_MB) return WarpStatus.NEEDS_NITROGEN;
+        if (tank.getFluidAmount() < launchCost()) return WarpStatus.NEEDS_NITROGEN;
         if (ship == null) return WarpStatus.NOT_ON_SHIP;
         CubePlanet planet = planetHere(level);
         if (planet == null || !allowsSpace(planet)) return WarpStatus.NO_PLANET;
@@ -168,7 +166,7 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
 
     public NavStatusPayload statusFor(ServerLevel level, BlockPos console, String target) {
         return new NavStatusPayload(console, status(level, target).ordinal(), (float) charge, 0f, tank.getFluidAmount(),
-                (float) lastRpm, "", false, true, -1);
+                CoolantGrade.inTank(tank.getFluid()).cost, (float) lastRpm, "", false, true, -1);
     }
 
     /** Lo pide un jugador desde el mapa de la consola. */
@@ -187,7 +185,7 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
             return;
         }
         ServerSubLevel ship = Warp.shipAt(sl, worldPosition);
-        net.neoforged.neoforge.fluids.FluidStack drained = tank.drain(LAUNCH_MB, IFluidHandler.FluidAction.EXECUTE).copy();
+        net.neoforged.neoforge.fluids.FluidStack drained = tank.drain(launchCost(), IFluidHandler.FluidAction.EXECUTE).copy();
         charge = 0;
         sentCharge = -1;
         setChanged();
@@ -230,7 +228,7 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
         if (ship == null) return WarpStatus.NOT_ON_SHIP;
         if (SpaceLaunch.isDescending(ship)) return WarpStatus.JUMPING;
         if (charge < 1.0) return lastRpm > 0 ? WarpStatus.CHARGING : WarpStatus.NO_ROTATION;
-        if (tank.getFluidAmount() < LAUNCH_MB) return WarpStatus.NEEDS_NITROGEN;
+        if (tank.getFluidAmount() < launchCost()) return WarpStatus.NEEDS_NITROGEN;
         DeepSpaceInstance inst = instanceOf(level, ship);
         if (inst == null) return WarpStatus.NOT_ON_SHIP;
         String orbiting;
@@ -302,7 +300,7 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
             pos.init(universe, pos.getFrame(), new TimeStampedPVCoordinates(cur.getDate(), p, v));
             data.setDirty();
             inst.forceClientSync();
-            net.neoforged.neoforge.fluids.FluidStack drained = tank.drain(LAUNCH_MB, IFluidHandler.FluidAction.EXECUTE).copy();
+            net.neoforged.neoforge.fluids.FluidStack drained = tank.drain(launchCost(), IFluidHandler.FluidAction.EXECUTE).copy();
             charge = 0;
             sentCharge = -1;
             setChanged();
@@ -336,7 +334,7 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
 
     public Component summary() {
         return Component.translatable("message.planetary_expansion.transporter_summary", pct(charge), tank.getFluidAmount(), TANK_CAPACITY)
-                .withStyle(charge >= 1.0 && tank.getFluidAmount() >= LAUNCH_MB ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY);
+                .withStyle(charge >= 1.0 && tank.getFluidAmount() >= launchCost() ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY);
     }
 
     @Override
@@ -346,8 +344,8 @@ public class SpaceTransporterBlockEntity extends KineticBlockEntity {
         tooltip.add(Component.literal("    ").append(Component.translatable("block.planetary_expansion.space_transporter").withStyle(ChatFormatting.WHITE)));
         tooltip.add(line(Component.translatable(k + "warp_charge", pct(charge)), charge >= 1.0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY));
         tooltip.add(line(Component.translatable(k + "warp_nitrogen", tank.getFluidAmount(), TANK_CAPACITY),
-                tank.getFluidAmount() >= LAUNCH_MB ? ChatFormatting.AQUA : ChatFormatting.RED));
-        if (charge >= 1.0 && tank.getFluidAmount() >= LAUNCH_MB)
+                tank.getFluidAmount() >= launchCost() ? ChatFormatting.AQUA : ChatFormatting.RED));
+        if (charge >= 1.0 && tank.getFluidAmount() >= launchCost())
             tooltip.add(line(Component.translatable(k + "transporter_ready"), ChatFormatting.GREEN));
         return true;
     }

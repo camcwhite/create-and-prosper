@@ -691,8 +691,8 @@ public class NavMapScreen extends Screen {
                 line = line.copy().append(Component.literal("   "))
                         .append(Component.translatable(K + "charge", (int) (st.charge() * 100)).withStyle(st.charge() >= 1 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.WHITE))
                         .append(Component.literal("   "))
-                        .append(Component.translatable(K + "nitrogen", st.nitrogen(), dev.antme08.planetaryexpansion.transporter.SpaceTransporterBlockEntity.TANK_CAPACITY)
-                                .withStyle(st.nitrogen() >= dev.antme08.planetaryexpansion.transporter.SpaceTransporterBlockEntity.LAUNCH_MB ? ChatFormatting.AQUA : ChatFormatting.RED))
+                        .append(Component.translatable(K + "nitrogen", st.coolant(), dev.antme08.planetaryexpansion.transporter.SpaceTransporterBlockEntity.TANK_CAPACITY)
+                                .withStyle(st.coolant() >= dev.antme08.planetaryexpansion.transporter.SpaceTransporterBlockEntity.LAUNCH_MB * st.coolantCost() ? ChatFormatting.AQUA : ChatFormatting.RED))
                         .append(Component.literal("   "))
                         .append(Component.translatable(K + "rpm", (int) st.rpm()).withStyle(ChatFormatting.WHITE));
             } else if (s != WarpStatus.NO_DRIVE) {
@@ -701,8 +701,8 @@ public class NavMapScreen extends Screen {
                         .append(Component.literal("   "))
                         .append(Component.translatable(K + "heat", (int) Math.ceil(st.heat() * 100)).withStyle(st.heat() > 0 ? ChatFormatting.GOLD : ChatFormatting.WHITE))
                         .append(Component.literal("   "))
-                        .append(Component.translatable(K + "nitrogen", st.nitrogen(), WarpDriveBlockEntity.TANK_CAPACITY)
-                                .withStyle(st.nitrogen() >= WarpDriveBlockEntity.JUMP_MB ? ChatFormatting.AQUA : ChatFormatting.RED))
+                        .append(Component.translatable(K + "nitrogen", st.coolant(), WarpDriveBlockEntity.TANK_CAPACITY)
+                                .withStyle(st.coolant() >= WarpDriveBlockEntity.JUMP_MB * st.coolantCost() ? ChatFormatting.AQUA : ChatFormatting.RED))
                         .append(Component.literal("   "))
                         .append(Component.translatable(K + "rpm", (int) st.rpm()).withStyle(ChatFormatting.WHITE));
             }
@@ -746,7 +746,7 @@ public class NavMapScreen extends Screen {
         if (st.transporter()) return null;
         // 1.0.3: saltos entre estrellas (motor estelar, 200 % de carga y más nitrógeno)
         String[] sys = systems(id);
-        if (sys != null) return WarpDriveBlockEntity.interstellarProblem(st.stellar(), st.charge(), st.nitrogen(), sys[0], sys[1]);
+        if (sys != null) return WarpDriveBlockEntity.interstellarProblem(st.stellar(), st.charge(), st.coolant(), st.coolantCost(), sys[0], sys[1]);
         return null;
     }
 

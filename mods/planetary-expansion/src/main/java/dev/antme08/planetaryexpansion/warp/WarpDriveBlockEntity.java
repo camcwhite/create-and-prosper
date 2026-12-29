@@ -1,6 +1,7 @@
 package dev.antme08.planetaryexpansion.warp;
 
 import dev.antme08.planetaryexpansion.PlanetaryExpansion;
+import dev.antme08.planetaryexpansion.coolant.CoolantGrade;
 import dev.devce.rocketnautics.content.orbit.DeepSpaceData;
 import dev.devce.rocketnautics.content.orbit.DeepSpaceInstance;
 import dev.devce.rocketnautics.content.orbit.universe.CubePlanet;
@@ -18,7 +19,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -27,12 +27,10 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
@@ -49,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <ul>
  *   <li>Se carga con la rotación de sus dos entradas de eje (una entrada a 256 RPM: 60 s; las dos: 30 s).</li>
- *   <li>Necesita nitrógeno líquido (Create Nuclear) en su tanque: cada salto gasta {@value #JUMP_MB} mB y después el
+ *   <li>Necesita refrigerante (CoolantGrade; cantidades con nitrógeno líquido) en su tanque: cada salto gasta {@value #JUMP_MB} mB y después el
  *       motor queda caliente; para enfriarlo gasta otros {@value #COOL_MB} mB en un minuto. Sin nitrógeno no se
  *       enfría.</li>
  *   <li>Salta solo desde el espacio profundo y montado en una nave: la instancia entera (la nave, sus jugadores y
@@ -65,7 +63,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public class WarpDriveBlockEntity extends BlockEntity {
     static final ResourceLocation DEEP_SPACE = ResourceLocation.fromNamespaceAndPath("rocketnautics", "deep_space");
-    private static final TagKey<Fluid> NITROGEN = TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", "nitrogen"));
 
     public static final int TANK_CAPACITY = 32000;
     public static final int JUMP_MB = 4000;
@@ -91,7 +88,7 @@ public class WarpDriveBlockEntity extends BlockEntity {
     private double targetAlt;
     private boolean stellar;
     private boolean interstellarJump;
-    private final FluidTank tank = new FluidTank(TANK_CAPACITY, s -> s.is(NITROGEN)) {
+    private final FluidTank tank = new FluidTank(TANK_CAPACITY, CoolantGrade::isCoolant) {
         @Override
         protected void onContentsChanged() {
             setChanged();
@@ -128,8 +125,17 @@ public class WarpDriveBlockEntity extends BlockEntity {
         return heat;
     }
 
-    public int nitrogen() {
+    public int coolant() {
         return tank.getFluidAmount();
+    }
+
+    /** Grade of the coolant in the tank: it multiplies the fluid costs and the cooldown time. */
+    public CoolantGrade grade() {
+        return CoolantGrade.inTank(tank.getFluid());
+    }
+
+    private boolean canPay(int mb) {
+        return tank.getFluidAmount() >= mb * grade().cost;
     }
 
     public double rpm() {
@@ -159,23 +165,24 @@ public class WarpDriveBlockEntity extends BlockEntity {
      * Motivo por el que no se puede saltar de un sistema a otro (null si se puede o si es el mismo sistema). Lo usa el
      * servidor al saltar y la consola para avisar antes.
      */
-    public static Component interstellarProblem(boolean stellar, double charge, int nitrogen, String fromSystem, String toSystem) {
-        return interstellarProblem(stellar, charge, nitrogen, fromSystem, toSystem, false);
+    public static Component interstellarProblem(boolean stellar, double charge, int coolant, int coolantCost, String fromSystem, String toSystem) {
+        return interstellarProblem(stellar, charge, coolant, coolantCost, fromSystem, toSystem, false);
     }
 
     /**
+     * @param coolantCost    cost multiplier of the coolant in the tank ({@link CoolantGrade#cost})
      * @param shipHasStellar 1.0.4: la nave tiene algún motor estelar. Entonces los saltos entre sistemas solo los hace uno
      *                       estelar (con dos motores, el normal ya no puede "volver al Sol" mientras el estelar se carga);
      *                       el atajo de volver al Sol solo queda para las naves que no tienen ninguno estelar.
      */
-    public static Component interstellarProblem(boolean stellar, double charge, int nitrogen, String fromSystem, String toSystem, boolean shipHasStellar) {
+    public static Component interstellarProblem(boolean stellar, double charge, int coolant, int coolantCost, String fromSystem, String toSystem, boolean shipHasStellar) {
         if (fromSystem == null || toSystem == null || fromSystem.equals(toSystem)) return null;
         String k = "message.planetary_expansion.";
         if (!stellar && (!toSystem.equals("sol") || shipHasStellar)) return Component.translatable(k + "warp_needs_stellar").withStyle(ChatFormatting.RED);
         if (stellar && charge < 2.0 - 1e-6)
             return Component.translatable(k + "warp_needs_overcharge", (int) Math.floor(charge * 100)).withStyle(ChatFormatting.GOLD);
-        if (nitrogen < INTERSTELLAR_MB)
-            return Component.translatable(k + "warp_needs_n2_interstellar", INTERSTELLAR_MB).withStyle(ChatFormatting.RED);
+        if (coolant < INTERSTELLAR_MB * coolantCost)
+            return Component.translatable(k + "warp_needs_n2_interstellar", INTERSTELLAR_MB * coolantCost).withStyle(ChatFormatting.RED);
         return null;
     }
 
@@ -270,7 +277,7 @@ public class WarpDriveBlockEntity extends BlockEntity {
             // con un motor estelar a bordo, los saltos entre sistemas son solo suyos (aunque se esté cargando)
             if (interstellar && hasStellar && !d.stellar) continue;
             boolean ready = d.status(level) == WarpStatus.READY;
-            boolean able = ready && interstellarProblem(d.stellar, d.charge, d.tank.getFluidAmount(), from, to, hasStellar) == null;
+            boolean able = ready && interstellarProblem(d.stellar, d.charge, d.coolant(), d.grade().cost, from, to, hasStellar) == null;
             double score = d.worldPosition.distSqr(console)
                     + (able ? 0 : ready ? 1e12 : 2e12)
                     + (able && d.stellar != interstellar ? 1e9 : 0);   // a igualdad de capacidad, el normal para viajes cortos
@@ -306,9 +313,11 @@ public class WarpDriveBlockEntity extends BlockEntity {
             setChanged();
         }
 
-        // enfriamiento: solo con nitrógeno
+        // enfriamiento: solo con refrigerante
         if (jumpTick < 0 && heat > 0) {
-            double need = COOL_MB / COOL_TICKS;
+            CoolantGrade grade = grade();
+            double ticks = COOL_TICKS * grade.time;
+            double need = COOL_MB * grade.cost / ticks;
             if (tank.getFluidAmount() >= Math.ceil(drainDebt + need)) {
                 drainDebt += need;
                 int whole = (int) drainDebt;
@@ -316,7 +325,7 @@ public class WarpDriveBlockEntity extends BlockEntity {
                     tank.drain(whole, IFluidHandler.FluidAction.EXECUTE);
                     drainDebt -= whole;
                 }
-                heat = Math.max(0.0, heat - 1.0 / COOL_TICKS);
+                heat = Math.max(0.0, heat - 1.0 / ticks);
                 setChanged();
             }
         }
@@ -394,7 +403,7 @@ public class WarpDriveBlockEntity extends BlockEntity {
         if (jumpTick >= 0) return WarpStatus.JUMPING;
         if (heat > 0) return tank.getFluidAmount() > 0 ? WarpStatus.COOLING : WarpStatus.NO_COOLANT;
         if (charge < 1.0) return lastRpm > 0 ? WarpStatus.CHARGING : WarpStatus.NO_ROTATION;
-        if (tank.getFluidAmount() < JUMP_MB) return WarpStatus.NEEDS_NITROGEN;
+        if (!canPay(JUMP_MB)) return WarpStatus.NEEDS_NITROGEN;
         if (Warp.shipAt(level, worldPosition) == null) return WarpStatus.NOT_ON_SHIP;
         if (!level.dimension().location().equals(DEEP_SPACE)) return WarpStatus.NOT_IN_SPACE;
         return WarpStatus.READY;
@@ -533,13 +542,13 @@ public class WarpDriveBlockEntity extends BlockEntity {
         // 1.0.3: ¿salto a otra estrella?
         String from = StarSystems.systemOf(data.getUniverse(), currentOrbit(sl));
         String to = StarSystems.systemOf(data.getUniverse(), targetName);
-        Component problem = interstellarProblem(stellar, charge, tank.getFluidAmount(), from, to, shipHasStellar(sl, worldPosition));
+        Component problem = interstellarProblem(stellar, charge, coolant(), grade().cost, from, to, shipHasStellar(sl, worldPosition));
         if (problem != null) {
             player.displayClientMessage(problem, true);
             return;
         }
         interstellarJump = !from.equals(to);
-        refund = tank.drain(interstellarJump ? INTERSTELLAR_MB : JUMP_MB, IFluidHandler.FluidAction.EXECUTE).copy();
+        refund = tank.drain((interstellarJump ? INTERSTELLAR_MB : JUMP_MB) * grade().cost, IFluidHandler.FluidAction.EXECUTE).copy();
         jumpTick = 0;
         target = targetName;
         targetAlt = altitudeKm;
@@ -672,12 +681,12 @@ public class WarpDriveBlockEntity extends BlockEntity {
         tooltip.add(line(Component.translatable(k + "warp_charge", pct(charge)), charge >= 1.0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.GRAY));
         tooltip.add(line(Component.translatable(k + "warp_heat", pct(heat)), heat > 0 ? ChatFormatting.GOLD : ChatFormatting.GRAY));
         tooltip.add(line(Component.translatable(k + "warp_nitrogen", tank.getFluidAmount(), TANK_CAPACITY),
-                tank.getFluidAmount() >= JUMP_MB ? ChatFormatting.AQUA : ChatFormatting.RED));
+                canPay(JUMP_MB) ? ChatFormatting.AQUA : ChatFormatting.RED));
         if (heat > 0 && tank.isEmpty()) tooltip.add(line(Component.translatable(k + "warp_needs_coolant"), ChatFormatting.RED));
-        if (charge >= 1.0 && heat <= 0 && tank.getFluidAmount() >= JUMP_MB) {
+        if (charge >= 1.0 && heat <= 0 && canPay(JUMP_MB)) {
             tooltip.add(line(Component.translatable(k + "warp_ready"), ChatFormatting.GREEN));
         }
-        if (stellar && charge >= 2.0 && heat <= 0 && tank.getFluidAmount() >= INTERSTELLAR_MB) {
+        if (stellar && charge >= 2.0 && heat <= 0 && canPay(INTERSTELLAR_MB)) {
             tooltip.add(line(Component.translatable(k + "warp_ready_interstellar"), ChatFormatting.LIGHT_PURPLE));
         }
     }

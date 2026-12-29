@@ -40,7 +40,7 @@ import java.util.function.Supplier;
  *       cualquier bloque). La entrada de redstone también da la carga a un comparador.</li>
  *   <li>En un planeta detiene la nave en seco; en el espacio profundo deja la órbita circular a la altura actual.
  *       En los dos casos la nave deja de girar.</li>
- *   <li>Después se calienta y tiene que enfriarse; con agua o nitrógeno líquido (Create Nuclear) se enfría antes,
+ *   <li>Después se calienta y tiene que enfriarse; con agua o nitrógeno líquido (c:nitrogen) se enfría antes,
  *       como los reactores de Create Nuclear.</li>
  * </ul>
  * Ver {@link DampenerCoreBlockEntity}.
