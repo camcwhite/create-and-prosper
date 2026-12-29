@@ -21,7 +21,7 @@ right click. The striking die is signed with your account, and engraving an exis
 
 Every step is done by a Create machine over a belt or depot:
 
-1. A Deployer holding a **blanking punch** cuts a metal sheet into four unfinished planchets.
+1. A Deployer holding a **blanking punch** punches a metal nugget into an unfinished planchet.
 2. A Spout washes each planchet with 50 mB of water, so a bucket is enough for 20.
 3. A Mechanical Press flattens it, which finishes the planchet.
 4. A Deployer holding your **signed die** strikes the planchet into a coin.
@@ -35,14 +35,10 @@ machines makes a complete mint.
 </p>
 
 The blanking punch is crafted from a steel ingot, three steel plates and a shaft. Copper, iron, gold, brass and steel coins are included. Steel has
-to come from another mod, such as TFMG, whose Heavy Plate is the steel sheet.
+to come from another mod, such as TFMG.
 
 Coins carry the design and the signature, so forgeries don't stack with the original and a Create List Filter with *Respect Data* rejects them. Don't go
 by the name in the tooltip alone, as names can change hands.
-
-## Settings
-
-`blanking.planchets_per_sheet` in the server config sets how many planchets come from one sheet, 4 by default.
 
 ## Adding materials
 
@@ -51,15 +47,14 @@ Add `data/<namespace>/minting/material/<name>.json` to a data pack:
 ```json
 {
   "name": { "translate": "item.example.coin.zinc" },
-  "ingredient": { "tag": "c:plates/zinc" },
+  "ingredient": { "tag": "c:nuggets/zinc" },
   "texture": "example:item/coin/zinc",
   "light": 15527148,
-  "dark": 5069144,
-  "planchets_per_sheet": 2
+  "dark": 5069144
 }
 ```
 
-`planchets_per_sheet` is optional and overrides the server config. The planchet is called "Zinc Planchet" after the file name, unless a resource pack
+The planchet is called "Zinc Planchet" after the file name, unless a resource pack
 translates `planchet.<namespace>.<name>`.
 
 New materials go through the same steps. To change the steps between blanking and striking, add a `create:sequenced_assembly` recipe named

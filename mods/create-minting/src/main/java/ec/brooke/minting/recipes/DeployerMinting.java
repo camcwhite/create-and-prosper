@@ -24,7 +24,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import java.util.Optional;
 
 /**
- * The first and last minting steps. A Deployer holding a punch cuts unfinished planchets from a metal sheet, and one
+ * The first and last minting steps. A Deployer holding a punch makes unfinished planchets from nuggets, and one
  * holding a signed die strikes a finished planchet into a coin. {@link FinishingRecipe} is what happens in between.
  * <p>
  * Create applies recipes without passing them their inputs, so an ordinary recipe couldn't copy the design and
@@ -45,9 +45,9 @@ public class DeployerMinting {
         else if (StrikingDieItem.isSigned(held)) event.addRecipe(() -> strike(level.registryAccess(), base, held), PRIORITY);
     }
 
-    private static Optional<RecipeHolder<DeployerApplicationRecipe>> blank(RegistryAccess registries, ItemStack sheet, ItemStack punch) {
-        return CoinMaterial.resolve(registries, sheet).map(material ->
-                recipe("blanking", material.key(), sheet, punch, FinishingRecipe.unfinished(material.key(), material.value().planchets())));
+    private static Optional<RecipeHolder<DeployerApplicationRecipe>> blank(RegistryAccess registries, ItemStack nugget, ItemStack punch) {
+        return CoinMaterial.resolve(registries, nugget).map(material ->
+                recipe("blanking", material.key(), nugget, punch, FinishingRecipe.unfinished(material.key(), 1)));
     }
 
     private static Optional<RecipeHolder<DeployerApplicationRecipe>> strike(RegistryAccess registries, ItemStack planchet, ItemStack die) {

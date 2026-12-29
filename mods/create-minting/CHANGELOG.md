@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.4.0
+
+### Changed
+- The blanking punch turns one nugget (`#c:nuggets/*`) into one planchet, instead of cutting a sheet into several. Data packs that add materials have to
+  change their ingredient.
+
+### Removed
+- The `blanking.planchets_per_sheet` setting and the `planchets_per_sheet` field of materials. Both are ignored if they are still there.
+
 ## 1.3.1
 
 ### Changed

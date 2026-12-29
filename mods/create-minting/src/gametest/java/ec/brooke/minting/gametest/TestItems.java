@@ -37,15 +37,15 @@ final class TestItems {
         return ResourceKey.create(MintingRegistries.COIN_MATERIAL, name.contains(":") ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath("minting", name));
     }
 
-    /** The sheet the pack uses for a material, or a stand-in from the test tags if that mod isn't installed */
-    static ItemStack sheet(GameTestHelper helper, String material) {
-        ItemStack[] sheets = helper.getLevel().registryAccess().registryOrThrow(MintingRegistries.COIN_MATERIAL)
+    /** The nugget the pack uses for a material, or a stand-in from the test tags if that mod isn't installed */
+    static ItemStack nugget(GameTestHelper helper, String material) {
+        ItemStack[] nuggets = helper.getLevel().registryAccess().registryOrThrow(MintingRegistries.COIN_MATERIAL)
                 .getOrThrow(material(material)).ingredient().getItems();
-        helper.assertTrue(sheets.length > 0 && !sheets[0].is(Items.BARRIER), "no sheet for " + material);
+        helper.assertTrue(nuggets.length > 0 && !nuggets[0].is(Items.BARRIER), "no nugget for " + material);
         for (String mod : List.of("create", "tfmg"))
-            for (ItemStack sheet : sheets)
-                if (BuiltInRegistries.ITEM.getKey(sheet.getItem()).getNamespace().equals(mod)) return sheet.copyWithCount(1);
-        return sheets[0].copyWithCount(1);
+            for (ItemStack nugget : nuggets)
+                if (BuiltInRegistries.ITEM.getKey(nugget.getItem()).getNamespace().equals(mod)) return nugget.copyWithCount(1);
+        return nuggets[0].copyWithCount(1);
     }
 
     static Item item(String id) {

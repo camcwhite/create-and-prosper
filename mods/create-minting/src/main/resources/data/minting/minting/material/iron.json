@@ -1,6 +1,6 @@
 {
   "name": { "translate": "item.minting.coin.iron" },
-  "ingredient": { "tag": "c:plates/iron" },
+  "ingredient": { "tag": "c:nuggets/iron" },
   "texture": "minting:item/coin/iron",
   "light": 16777215,
   "dark": 4871280

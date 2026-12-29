@@ -20,7 +20,6 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
-import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.items.wrapper.RecipeWrapper;
 import org.jetbrains.annotations.NotNull;
 
@@ -53,20 +52,13 @@ public class DisplayRecipe extends DeployerApplicationRecipe {
         event.addListener((ResourceManagerReloadListener) manager -> generate(recipes, registries));
     }
 
-    /** Data packs are first loaded before the config is, so the planchet counts have to be corrected afterwards */
-    @SubscribeEvent
-    static void onServerAboutToStart(ServerAboutToStartEvent event) {
-        generate(event.getServer().getRecipeManager(), event.getServer().registryAccess());
-    }
-
     private static void generate(RecipeManager manager, HolderLookup.Provider registries) {
         List<RecipeHolder<?>> recipes = new ArrayList<>(manager.getRecipes());
-        recipes.removeIf(holder -> holder.value() instanceof DisplayRecipe || holder.value() instanceof FinishingRecipe);
 
         registries.lookupOrThrow(MintingRegistries.COIN_MATERIAL).listElements().forEach(material -> {
             add(recipes, DeployerMinting.idOf("blanking", material.key()),
                     material.value().ingredient(), Ingredient.of(MintingItems.BLANKING_PUNCH),
-                    FinishingRecipe.unfinished(material.key(), material.value().planchets()));
+                    FinishingRecipe.unfinished(material.key(), 1));
 
             // unlike the others, Create does run this one
             add(recipes, FinishingRecipe.idOf(material.key()), new FinishingRecipe(material.key()));

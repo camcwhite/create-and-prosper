@@ -59,21 +59,25 @@ public class RecipeTests {
             for (Item item : List.of(Items.NETHERITE_INGOT, Items.NETHERITE_SCRAP, Items.NETHERITE_BLOCK))
                 helper.assertFalse(material.value().ingredient().test(new ItemStack(item)), material.key() + " accepts " + item);
         }
-        List<Holder<Item>> sheets = tag("plates/netherite");
-        helper.assertTrue(sheets.isEmpty(), "#c:plates/netherite contains " + sheets);
+        for (Holder<Item> nugget : tag("nuggets/netherite"))
+            helper.assertTrue(CoinMaterial.resolve(helper.getLevel().registryAccess(), new ItemStack(nugget)).isEmpty(), nugget + " can be punched");
         helper.succeed();
     }
 
+    /** Coins are made from nuggets alone, and this mod doesn't add any */
     @GameTest(template = "empty")
-    public static void nuggetsAreUnused(GameTestHelper helper) {
-        List<ItemStack> nuggets = tag("nuggets").stream().map(ItemStack::new).toList();
-        helper.assertFalse(nuggets.isEmpty(), "no nuggets to test with");
-        for (ItemStack nugget : nuggets) {
-            helper.assertFalse(BuiltInRegistries.ITEM.getKey(nugget.getItem()).getNamespace().equals(Minting.MODID), nugget + " should be removed");
-            helper.assertTrue(CoinMaterial.resolve(helper.getLevel().registryAccess(), nugget).isEmpty(), nugget + " can be blanked");
-            for (RecipeHolder<?> recipe : recipes(helper))
-                helper.assertFalse(recipe.value().getIngredients().stream().anyMatch(ingredient -> ingredient.test(nugget)), recipe.id() + " uses " + nugget);
+    public static void onlyNuggetsArePunched(GameTestHelper helper) {
+        for (String tag : List.of("ingots", "plates")) {
+            List<Holder<Item>> items = tag(tag);
+            helper.assertFalse(items.isEmpty(), "nothing in #c:" + tag + " to test with");
+            for (Holder<Item> item : items)
+                helper.assertTrue(CoinMaterial.resolve(helper.getLevel().registryAccess(), new ItemStack(item)).isEmpty(), item + " can be punched");
         }
+        for (String metal : List.of("copper", "iron", "gold", "brass", "steel"))
+            for (Holder<Item> nugget : tag("nuggets/" + metal)) {
+                helper.assertFalse(BuiltInRegistries.ITEM.getKey(nugget.value()).getNamespace().equals(Minting.MODID), nugget + " should be removed");
+                helper.assertTrue(CoinMaterial.resolve(helper.getLevel().registryAccess(), new ItemStack(nugget)).filter(material -> material.key().equals(TestItems.material(metal))).isPresent(), nugget + " doesn't make " + metal + " planchets");
+            }
         helper.succeed();
     }
 
@@ -121,9 +125,9 @@ public class RecipeTests {
             List<ItemApplicationRecipe> blanking = display.stream().map(recipe -> (ItemApplicationRecipe) recipe.value())
                     .filter(recipe -> output(recipe).is(MintingItems.PLANCHET) && material.key().equals(output(recipe).get(MintingComponents.MATERIAL))).toList();
             helper.assertValueEqual(blanking.size(), 1, "blanking recipes for " + name);
-            helper.assertTrue(blanking.getFirst().getProcessedItem().test(TestItems.sheet(helper, name)), name + " blanking doesn't show its sheet");
+            helper.assertTrue(blanking.getFirst().getProcessedItem().test(TestItems.nugget(helper, name)), name + " blanking doesn't show its nugget");
             helper.assertTrue(blanking.getFirst().getRequiredHeldItem().test(TestItems.punch()), name + " blanking doesn't show the punch");
-            helper.assertValueEqual(output(blanking.getFirst()).getCount(), material.value().planchets(), "planchets shown for " + name);
+            helper.assertValueEqual(output(blanking.getFirst()).getCount(), 1, "planchets shown for " + name);
 
             helper.assertTrue(ItemStack.isSameItemSameComponents(output(blanking.getFirst()), TestItems.unfinished(name, 0)), name + " blanking doesn't make unfinished planchets");
 

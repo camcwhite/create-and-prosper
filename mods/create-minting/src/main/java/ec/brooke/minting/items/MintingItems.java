@@ -30,7 +30,7 @@ public class MintingItems {
 
     public static final DeferredItem<Item> PLANCHET = ITEMS.register("planchet", () -> new PlanchetItem(new Item.Properties().fireResistant()));
 
-    /** Held by a Deployer to cut planchets from metal sheets. Never wears out, and isn't signed */
+    /** Held by a Deployer to punch nuggets into planchets. Never wears out, and isn't signed */
     public static final DeferredItem<Item> BLANKING_PUNCH = ITEMS.registerSimpleItem("blanking_punch", new Item.Properties().stacksTo(1));
 
     public static final DeferredItem<Item> COIN = ITEMS.register("coin", () -> new CoinItem(new Item.Properties().fireResistant()));

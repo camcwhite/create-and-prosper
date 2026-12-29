@@ -11,17 +11,13 @@ import com.simibubi.create.content.kinetics.deployer.ItemApplicationRecipe;
 import com.simibubi.create.content.kinetics.motor.CreativeMotorBlockEntity;
 import com.simibubi.create.content.kinetics.simpleRelays.AbstractSimpleShaftBlock;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollValueBehaviour;
-import ec.brooke.minting.MintingConfig;
 import ec.brooke.minting.items.MintingItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.gametest.framework.AfterBatch;
-import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestGenerator;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.TestFunction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
@@ -49,8 +45,7 @@ import java.util.stream.Stream;
 @GameTestHolder(MintingGameTests.MODID)
 @PrefixGameTestTemplate(false)
 public class MintingLineTests {
-    private static final String CONFIG_BATCH = "planchets_config", SCRAP = "minting_gametest:scrap";
-    private static final int PER_SHEET = 4, SCRAP_PER_SHEET = 7;
+    private static final String SCRAP = "minting_gametest:scrap";
     /** Long enough for machines to have power and tools */
     private static final int READY = 10;
     /** Long enough for a Deployer to work several times over */
@@ -67,20 +62,19 @@ public class MintingLineTests {
     public static Collection<TestFunction> mintsOnDepots() {
         List<TestFunction> tests = new ArrayList<>();
         for (String material : List.of("copper", "iron", "gold", "brass", "steel"))
-            tests.add(test("depot_mint." + material, "empty", 400, helper -> mintOnDepots(helper, material, 1, PER_SHEET)));
-        tests.add(test("depot_mint.several_sheets", "empty", 800, helper -> mintOnDepots(helper, "copper", 5, PER_SHEET)));
-        tests.add(test("depot_mint.material_override", "empty", 400, helper -> mintOnDepots(helper, SCRAP, 1, SCRAP_PER_SHEET)));
+            tests.add(test("depot_mint." + material, "empty", 400, helper -> mintOnDepots(helper, material, 1)));
+        tests.add(test("depot_mint.several_nuggets", "empty", 800, helper -> mintOnDepots(helper, "copper", 20)));
+        tests.add(test("depot_mint.data_pack_material", "empty", 400, helper -> mintOnDepots(helper, SCRAP, 1)));
         return tests;
     }
 
-    private static void mintOnDepots(GameTestHelper helper, String material, int sheets, int perSheet) {
+    private static void mintOnDepots(GameTestHelper helper, String material, int count) {
         ItemStack die = TestItems.die(TestItems.design(), "Alice");
-        int count = sheets * perSheet;
         depotDeployer(helper, LEFT, TestItems.punch());
         depotDeployer(helper, RIGHT, die);
         helper.startSequence()
                 .thenIdle(READY)
-                .thenExecute(() -> insert(helper, LEFT, TestItems.sheet(helper, material).copyWithCount(sheets)))
+                .thenExecute(() -> insert(helper, LEFT, TestItems.nugget(helper, material).copyWithCount(count)))
                 .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.unfinished(material, 0), count))
                 .thenIdle(SETTLE)
                 .thenExecute(() -> {
@@ -101,40 +95,9 @@ public class MintingLineTests {
                 .thenSucceed();
     }
 
-    @BeforeBatch(batch = CONFIG_BATCH)
-    public static void changeConfig(ServerLevel level) {
-        MintingConfig.PLANCHETS_PER_SHEET.set(2); // never saved to disk
-    }
-
-    @AfterBatch(batch = CONFIG_BATCH)
-    public static void restoreConfig(ServerLevel level) {
-        MintingConfig.PLANCHETS_PER_SHEET.set(MintingConfig.DEFAULT_PLANCHETS_PER_SHEET);
-    }
-
-    /** The config applies right away, but not to materials with their own count */
-    @GameTest(template = "empty", batch = CONFIG_BATCH, timeoutTicks = 400)
-    public static void configChangesPlanchetCount(GameTestHelper helper) {
-        depotDeployer(helper, LEFT, TestItems.punch());
-        depotDeployer(helper, RIGHT, TestItems.punch());
-        Runnable check = () -> {
-            assertHolds(helper, LEFT, TestItems.unfinished("iron", 0), 2);
-            assertHolds(helper, RIGHT, TestItems.unfinished(SCRAP, 0), SCRAP_PER_SHEET);
-        };
-        helper.startSequence()
-                .thenIdle(READY)
-                .thenExecute(() -> {
-                    insert(helper, LEFT, TestItems.sheet(helper, "iron"));
-                    insert(helper, RIGHT, TestItems.sheet(helper, SCRAP));
-                })
-                .thenWaitUntil(check)
-                .thenIdle(SETTLE)
-                .thenExecute(check)
-                .thenSucceed();
-    }
-
     // Belts
 
-    /** Sheets go in at x = 0, and whatever comes off the other end lands in a basin */
+    /** Nuggets go in at x = 0, and whatever comes off the other end lands in a basin */
     private static final BlockPos BELT_START = new BlockPos(0, 1, 2), PUNCHING = new BlockPos(2, 1, 2), WASHING = new BlockPos(3, 1, 2), PRESSING = new BlockPos(4, 1, 2),
             STRIKING = new BlockPos(5, 1, 2), BELT_END = new BlockPos(7, 1, 2), BASIN = new BlockPos(8, 1, 2);
 
@@ -144,23 +107,22 @@ public class MintingLineTests {
         for (String material : List.of("copper", "iron", "gold", "brass", "steel"))
             tests.add(test("belt_mint." + material, "empty_long", 1000, helper -> runBelt(helper, material, 1, TestItems.die(TestItems.design(), "Alice"), TestItems.coin(material, TestItems.design(), "Alice"))));
         tests.addAll(List.of(
-                test("belt_mint.several_sheets", "empty_long", 2400, helper -> runBelt(helper, "steel", 3, TestItems.die(TestItems.design(), "Alice"), TestItems.coin("steel", TestItems.design(), "Alice"))),
+                test("belt_mint.several_nuggets", "empty_long", 2400, helper -> runBelt(helper, "steel", 12, TestItems.die(TestItems.design(), "Alice"), TestItems.coin("steel", TestItems.design(), "Alice"))),
                 test("belt_mint.unsigned_die_passes_planchets", "empty_long", 1000, helper -> runBelt(helper, "gold", 1, TestItems.die(TestItems.design(), null), TestItems.planchet("gold")))
         ));
         return tests;
     }
 
-    private static void runBelt(GameTestHelper helper, String material, int sheets, ItemStack die, ItemStack expected) {
-        int count = sheets * PER_SHEET;
+    private static void runBelt(GameTestHelper helper, String material, int count, ItemStack die, ItemStack expected) {
         belt(helper);
         deployer(helper, PUNCHING, TestItems.punch());
         spout(helper, WASHING, Fluids.WATER);
         press(helper, PRESSING);
         deployer(helper, STRIKING, die);
-        // nothing touches the line after the sheets are put on it
+        // nothing touches the line after the nuggets are put on it
         helper.startSequence()
                 .thenIdle(READY)
-                .thenExecute(() -> insert(helper, BELT_START, TestItems.sheet(helper, material).copyWithCount(sheets)))
+                .thenExecute(() -> insert(helper, BELT_START, TestItems.nugget(helper, material).copyWithCount(count)))
                 .thenWaitUntil(() -> assertHolds(helper, BASIN, expected, count))
                 .thenIdle(SETTLE)
                 .thenExecute(() -> {
@@ -179,9 +141,9 @@ public class MintingLineTests {
         belt(helper);
         deployer(helper, PUNCHING, TestItems.punch());
         deployer(helper, STRIKING, TestItems.die(TestItems.design(), "Alice"));
-        ItemStack nugget = new ItemStack(TestItems.item("create:copper_nugget"));
-        helper.runAfterDelay(READY, () -> insert(helper, BELT_START, nugget.copyWithCount(3)));
-        helper.succeedWhen(() -> assertHolds(helper, BASIN, nugget, 3));
+        ItemStack sheet = new ItemStack(TestItems.item("create:copper_sheet"));
+        helper.runAfterDelay(READY, () -> insert(helper, BELT_START, sheet.copyWithCount(3)));
+        helper.succeedWhen(() -> assertHolds(helper, BASIN, sheet, 3));
     }
 
     private static void belt(GameTestHelper helper) {
@@ -207,8 +169,8 @@ public class MintingLineTests {
                 new Rejection("almost_finished_planchet", die, helper -> TestItems.unfinished("gold", 1)),
                 new Rejection("planchet_without_material", die, helper -> MintingItems.PLANCHET.toStack()),
                 new Rejection("planchet_of_unknown_material", die, helper -> TestItems.planchet("nonexistent")),
-                new Rejection("sheet_under_die", die, helper -> TestItems.sheet(helper, "copper")),
-                new Rejection("nugget_under_punch", punch, helper -> new ItemStack(TestItems.item("create:copper_nugget"))),
+                new Rejection("nugget_under_die", die, helper -> TestItems.nugget(helper, "copper")),
+                new Rejection("sheet_under_punch", punch, helper -> new ItemStack(TestItems.item("create:copper_sheet"))),
                 new Rejection("ingot_under_punch", punch, helper -> new ItemStack(TestItems.item("minecraft:copper_ingot"))),
                 new Rejection("planchet_under_punch", punch, planchet)
         ).map(rejection -> test("rejects." + rejection.name, "empty", 400, helper -> reject(helper, rejection.tool.apply(helper), rejection.input.apply(helper)))).toList();
@@ -226,9 +188,9 @@ public class MintingLineTests {
                     // the same machine has to work with valid items, or the check above would prove nothing
                     takeAll(helper, LEFT);
                     deployerAt(helper, LEFT).getPlayer().setItemInHand(InteractionHand.MAIN_HAND, TestItems.punch());
-                    insert(helper, LEFT, TestItems.sheet(helper, "iron"));
+                    insert(helper, LEFT, TestItems.nugget(helper, "iron"));
                 })
-                .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.unfinished("iron", 0), PER_SHEET))
+                .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.unfinished("iron", 0), 1))
                 .thenSucceed();
     }
 

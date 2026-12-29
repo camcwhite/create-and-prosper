@@ -2,9 +2,7 @@ package ec.brooke.minting;
 
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
 
 import static ec.brooke.minting.blocks.MintingBlocks.BLOCKS;
@@ -19,12 +17,11 @@ public class Minting {
 
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public Minting(IEventBus modEventBus, ModContainer modContainer) {
+    public Minting(IEventBus modEventBus) {
         BLOCK_CODECS.register(modEventBus);
         COMPONENTS.register(modEventBus);
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
         MENUS.register(modEventBus);
-        modContainer.registerConfig(ModConfig.Type.SERVER, MintingConfig.SPEC);
     }
 }

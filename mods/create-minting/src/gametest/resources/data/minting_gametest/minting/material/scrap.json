@@ -3,6 +3,5 @@
   "ingredient": { "item": "minecraft:amethyst_shard" },
   "texture": "minting:item/coin/iron",
   "light": 16777215,
-  "dark": 4871280,
-  "planchets_per_sheet": 7
+  "dark": 4871280
 }
