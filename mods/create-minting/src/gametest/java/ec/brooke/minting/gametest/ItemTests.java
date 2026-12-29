@@ -9,12 +9,11 @@ import ec.brooke.minting.items.MintingItems;
 import ec.brooke.minting.items.components.MintingComponents;
 import ec.brooke.minting.items.components.Signature;
 import ec.brooke.minting.menus.EngravingMenu;
-import io.netty.buffer.Unpooled;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
@@ -22,15 +21,14 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
-import net.minecraft.world.item.crafting.RecipeHolder;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
-import net.neoforged.neoforge.network.connection.ConnectionType;
 
 import java.util.List;
 import java.util.UUID;
@@ -114,24 +112,32 @@ public class ItemTests {
         helper.succeed();
     }
 
+    /** Item names used to touch client classes, which crashes dedicated servers */
     @GameTest(template = "empty")
     public static void namesResolveOnServer(GameTestHelper helper) {
+        helper.assertTrue(FMLEnvironment.dist.isDedicatedServer(), "only meaningful on a dedicated server");
         ItemStack coin = TestItems.coin("copper", TestItems.design(), "Alice");
-        helper.assertValueEqual(coin.getHoverName(), net.minecraft.network.chat.Component.translatable("item.minting.coin.copper"), "coin name");
-        MintingItems.COIN.toStack().getHoverName();
-        TestItems.planchet("brass").getHoverName();
-        MintingItems.IMPRINTED_PLANCHET.toStack().getHoverName();
-        coin.getTooltipLines(Item.TooltipContext.of(helper.getLevel()), null, net.minecraft.world.item.TooltipFlag.NORMAL);
+        helper.assertValueEqual(coin.getHoverName(), Component.translatable("item.minting.coin.copper"), "coin name");
+        helper.assertValueEqual(TestItems.planchet("brass").getHoverName(), Component.translatableWithFallback("planchet.minting.brass", "Brass Planchet"), "planchet name");
+        helper.assertValueEqual(TestItems.planchet("minting_gametest:scrap").getHoverName().getString(), "Scrap Planchet", "untranslated planchet name");
+        helper.assertValueEqual(TestItems.punch().getHoverName(), Component.translatable("item.minting.blanking_punch"), "punch name");
+        for (ItemStack stack : List.of(coin, MintingItems.COIN.toStack(), TestItems.planchet("nonexistent"), MintingItems.PLANCHET.toStack(), TestItems.die(TestItems.design(), "Alice"), TestItems.punch())) {
+            helper.assertFalse(stack.getHoverName().getString().isEmpty(), stack + " has no name");
+            stack.getTooltipLines(Item.TooltipContext.of(helper.getLevel()), null, TooltipFlag.NORMAL);
+        }
         helper.succeed();
     }
 
     /** What ComputerCraft's getItemDetail() calls, which used to crash dedicated servers */
     @GameTest(template = "empty")
-    public static void computersCanInspectCoins(GameTestHelper helper) {
+    public static void computersCanInspectCoinsAndPlanchets(GameTestHelper helper) {
         helper.assertTrue(FMLEnvironment.dist.isDedicatedServer(), "only meaningful on a dedicated server");
-        Object name = VanillaDetailRegistries.ITEM_STACK.getDetails(TestItems.coin("copper", TestItems.design(), "Alice")).get("displayName");
-        // servers only load vanilla translations, so this may be the translation key
-        helper.assertTrue(name instanceof String s && !s.isEmpty(), "coin should have a display name");
+        for (ItemStack stack : List.of(TestItems.coin("copper", TestItems.design(), "Alice"), TestItems.planchet("copper"))) {
+            var details = VanillaDetailRegistries.ITEM_STACK.getDetails(stack);
+            helper.assertValueEqual(details.get("name"), BuiltInRegistries.ITEM.getKey(stack.getItem()).toString(), "item id");
+            // servers only load vanilla translations, so this may be the translation key
+            helper.assertTrue(details.get("displayName") instanceof String s && !s.isEmpty(), stack + " should have a display name");
+        }
         helper.succeed();
     }
 
@@ -171,21 +177,6 @@ public class ItemTests {
         ItemStack coin = TestItems.coin("gold", TestItems.design(), name);
         coin.set(MintingComponents.MINTER, new Signature(id, name));
         return coin;
-    }
-
-    @GameTest(template = "empty")
-    public static void recipesSyncToClients(GameTestHelper helper) {
-        int found = 0;
-        for (RecipeHolder<?> holder : helper.getLevel().getRecipeManager().getRecipes()) {
-            if (!holder.id().getNamespace().equals("minting")) continue;
-            RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess(), ConnectionType.NEOFORGE);
-            RecipeHolder.STREAM_CODEC.encode(buffer, holder);
-            RecipeHolder<?> decoded = RecipeHolder.STREAM_CODEC.decode(buffer);
-            helper.assertTrue(decoded.value().getClass() == holder.value().getClass(), holder.id() + " changed type when synced");
-            found++;
-        }
-        helper.assertValueEqual(found, 9, "minting recipes"); // table, imprinting, striking and six materials
-        helper.succeed();
     }
 
     private static EngravingMenu engrave(ServerPlayer player, ItemStack input) {

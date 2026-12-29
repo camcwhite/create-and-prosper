@@ -8,13 +8,17 @@ import ec.brooke.minting.items.MintingItems;
 import ec.brooke.minting.items.components.CoinDesign;
 import ec.brooke.minting.items.components.MintingComponents;
 import ec.brooke.minting.items.components.Signature;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.common.util.FakePlayer;
 
+import java.util.List;
 import java.util.UUID;
 
 final class TestItems {
@@ -25,8 +29,28 @@ final class TestItems {
         return bitmap;
     }
 
+    /** From this mod unless the name includes a namespace */
     static ResourceKey<CoinMaterial> material(String name) {
-        return ResourceKey.create(MintingRegistries.COIN_MATERIAL, ResourceLocation.fromNamespaceAndPath("minting", name));
+        return ResourceKey.create(MintingRegistries.COIN_MATERIAL, name.contains(":") ? ResourceLocation.parse(name) : ResourceLocation.fromNamespaceAndPath("minting", name));
+    }
+
+    /** The sheet the pack uses for a material, or a stand-in from the test tags if that mod isn't installed */
+    static ItemStack sheet(GameTestHelper helper, String material) {
+        ItemStack[] sheets = helper.getLevel().registryAccess().registryOrThrow(MintingRegistries.COIN_MATERIAL)
+                .getOrThrow(material(material)).ingredient().getItems();
+        helper.assertTrue(sheets.length > 0 && !sheets[0].is(Items.BARRIER), "no sheet for " + material);
+        for (String mod : List.of("create", "tfmg"))
+            for (ItemStack sheet : sheets)
+                if (BuiltInRegistries.ITEM.getKey(sheet.getItem()).getNamespace().equals(mod)) return sheet.copyWithCount(1);
+        return sheets[0].copyWithCount(1);
+    }
+
+    static Item item(String id) {
+        return BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse(id)).orElseThrow(() -> new IllegalStateException(id + " isn't registered"));
+    }
+
+    static ItemStack punch() {
+        return MintingItems.BLANKING_PUNCH.toStack();
     }
 
     /** Each name gets its own account */
