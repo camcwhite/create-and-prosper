@@ -1,0 +1,31 @@
+{
+  "replace": false,
+  "values": [
+    "planetary_expansion:cerulean_stone_slab",
+    "planetary_expansion:cerulean_cobblestone_slab",
+    "planetary_expansion:cerulean_stone_brick_slab",
+    "planetary_expansion:polished_cerulean_stone_slab",
+    "planetary_expansion:deep_cerulean_stone_slab",
+    "planetary_expansion:silverwood_slab",
+    "planetary_expansion:duskwood_slab",
+    "planetary_expansion:mirewood_slab",
+    "planetary_expansion:velo_rock_slab",
+    "planetary_expansion:velo_rock_brick_slab",
+    "planetary_expansion:polished_velo_rock_slab",
+    "planetary_expansion:ferra_rock_slab",
+    "planetary_expansion:ferra_rock_brick_slab",
+    "planetary_expansion:polished_ferra_rock_slab",
+    "planetary_expansion:titan_ice_rock_slab",
+    "planetary_expansion:titan_ice_rock_brick_slab",
+    "planetary_expansion:polished_titan_ice_rock_slab",
+    "planetary_expansion:fulgor_basalt_slab",
+    "planetary_expansion:fulgor_basalt_brick_slab",
+    "planetary_expansion:polished_fulgor_basalt_slab",
+    "planetary_expansion:martian_rock_slab",
+    "planetary_expansion:martian_rock_brick_slab",
+    "planetary_expansion:polished_martian_rock_slab",
+    "planetary_expansion:ignis_rock_slab",
+    "planetary_expansion:ignis_rock_brick_slab",
+    "planetary_expansion:polished_ignis_rock_slab"
+  ]
+}
