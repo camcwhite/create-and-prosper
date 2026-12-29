@@ -10,6 +10,7 @@ Replaces Create: Nuclear with Create: Split the Atom (STA) and Create: The Facto
   air in a TFMG distillation tower with exactly 2 outputs and a heated steel tank at least 4 blocks tall: 1000 mB of air gives
   250 mB of liquid nitrogen (lower output) and 60 mB of Deep Seas oxygen (upper output). It ripples, bubbles and
   gives off wisps of cold vapour.
+- Titan's liquid methane is animated too.
 - The warp drive, space transporter and inertial dampener also take TFMG cooling fluid, at twice the fluid and twice the
   cooldown time. Their texts say "coolant".
 - STA treats the Hazard Armor as a hazmat suit, and its helmet as a respirator.

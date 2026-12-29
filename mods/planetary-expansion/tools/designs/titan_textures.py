@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import amber_textures as AT  # noqa: E402
+import nitrogen_textures as NT  # noqa: E402
 import cerulea_food_ores as CF  # noqa: E402
 
 T = 16
@@ -109,28 +110,17 @@ def bitumen(rng):
 SULFUR = ([(232, 214, 72), (255, 244, 150), (176, 150, 36)], "chunks")
 
 
+METHANE = AT.ramp((18, 44, 54), (52, 104, 112), 6)
+
+
 def methane_still(rng):
-    """Metano líquido: azul verdoso muy oscuro con reflejos anaranjados difusos (el cielo de Titán)."""
-    f = AT.pnoise(rng, ((8, 0.5), (4, 0.3), (2, 0.2)))
-    img = AT.posterize(f, AT.ramp((18, 44, 54), (52, 104, 112), 6), rng, 0.05)
-    px = img.load()
-    for _ in range(5):
-        x, y = rng.randrange(T), rng.randrange(T)
-        px[x, y] = rgba((120, 150, 130))
-        px[(x + 1) % T, y] = rgba((92, 128, 122))
-    return img
+    """Metano líquido: azul verdoso muy oscuro con reflejos anaranjados difusos (el cielo de Titán). Fork: animado."""
+    return NT.still(rng, METHANE, (120, 150, 130), (92, 128, 122), boils=False)
 
 
 def methane_flow(rng):
-    """Corriente: la misma tinta con vetas verticales (el agua sube y baja por el sprite)."""
-    img = methane_still(rng)
-    px = img.load()
-    for x in range(0, T, 3):
-        for y in range(T):
-            if (y + x) % 5 < 2:
-                r, g, b, a = px[x, y]
-                px[x, y] = rgba(shade((r, g, b), 1.28))
-    return img
+    """Corriente: la misma tinta con vetas que bajan. Fork: animada."""
+    return NT.flow(rng, METHANE, (92, 128, 122), (66, 120, 122))
 
 
 def make_textures():
@@ -182,7 +172,7 @@ def sheet(tex, out):
     d = ImageDraw.Draw(img)
     for i, k in enumerate(keys):
         x0, y0 = (i % cols) * cw, 10 + (i // cols) * 140
-        img.alpha_composite(tex[k].resize((96, 96), Image.NEAREST), (x0 + 12, y0))
+        img.alpha_composite(tex[k].crop((0, 0, tex[k].width, tex[k].width)).resize((96, 96), Image.NEAREST), (x0 + 12, y0))
         d.text((x0 + 6, y0 + 102), LABELS[k], fill=(235, 220, 200, 255))
     # teselado 3x3 de cada tipo de bloque, para revisar las repeticiones
     tile = Image.new("RGBA", (cols * cw, 3 * 48 + 8), (22, 16, 12, 255))

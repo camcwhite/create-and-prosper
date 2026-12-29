@@ -1,4 +1,5 @@
 """Liquid nitrogen textures (fork): animated still and flowing fluid (frames stacked vertically), and the bucket.
+still() and flow() also draw Titan's methane (titan_textures.py), with its own colours.
 
 Usage: python3 -I tools/designs/nitrogen_textures.py <vanilla_folder>   (writes tools/designs/nitrogen)
 """
@@ -39,12 +40,12 @@ def level(ws, x, y, t):
     return max(0.0, min(1.0, 0.5 + 0.8 * v / sum(w for *_, w in ws)))
 
 
-def colour(v):
-    return AT.rgba(RAMP[min(len(RAMP) - 1, int(v * len(RAMP)))])
+def colour(ramp, v):
+    return AT.rgba(ramp[min(len(ramp) - 1, int(v * len(ramp)))])
 
 
-def still(rng):
-    """Very pale blue: a slow ripple, with small bubbles that rise, open into a ring and burst."""
+def still(rng, ramp=RAMP, bright=BUBBLE, dim=BUBBLE_RIM, boils=True):
+    """A slow ripple, with small bubbles that rise, open into a ring and burst, or only glints if it doesn't boil."""
     ws = waves(rng, 9, 3, (-1, 1))
     bubbles = [(rng.randrange(T), rng.randrange(T), i * STILL_FRAMES // 9) for i in range(9)]
     sheet = Image.new("RGBA", (T, T * STILL_FRAMES))
@@ -53,28 +54,28 @@ def still(rng):
     for f in range(STILL_FRAMES):
         for y in range(T):
             for x in range(T):
-                px[x, f * T + y] = colour(level(ws, x, y, f / STILL_FRAMES))
+                px[x, f * T + y] = colour(ramp, level(ws, x, y, f / STILL_FRAMES))
         for bx, by, start in bubbles:
             age = (f - start) % STILL_FRAMES
             if age < 4:
-                px[bx, f * T + by] = AT.rgba(BUBBLE if age >= 2 else BUBBLE_RIM)
-            elif age < 7:
+                px[bx, f * T + by] = AT.rgba(bright if age >= 2 else dim)
+            elif boils and age < 7:
                 for dx, dy in ring:
-                    px[(bx + dx) % T, f * T + (by + dy) % T] = AT.rgba(BUBBLE if age < 6 else BUBBLE_RIM)
+                    px[(bx + dx) % T, f * T + (by + dy) % T] = AT.rgba(bright if age < 6 else dim)
     return sheet
 
 
-def flow(rng):
+def flow(rng, ramp=RAMP, bright=BUBBLE, dim=BUBBLE_RIM):
     """Streaks running down. Minecraft shows one 16 px quarter of this 32 px texture on each side face, so it tiles over 16."""
     ws = [(rng.choice((-3, -2, 2, 3)), rng.choice((-1, 1)), 0, rng.random() * math.tau, 1.0) for _ in range(5)]
     foam = [(rng.randrange(T), rng.randrange(T), rng.randint(2, 4)) for _ in range(6)]
     sheet = Image.new("RGBA", (2 * T, 2 * T * FLOW_FRAMES))
     px = sheet.load()
     for f in range(FLOW_FRAMES):
-        tile = [[colour(level(ws, x, y - f, 0)) for x in range(T)] for y in range(T)]
+        tile = [[colour(ramp, level(ws, x, y - f, 0)) for x in range(T)] for y in range(T)]
         for x, y, length in foam:  # falls twice as fast as the rest
             for k in range(length):
-                tile[(y + k + 2 * f) % T][x] = AT.rgba(BUBBLE if k == length - 1 else BUBBLE_RIM)
+                tile[(y + k + 2 * f) % T][x] = AT.rgba(bright if k == length - 1 else dim)
         for y in range(2 * T):
             for x in range(2 * T):
                 px[x, f * 2 * T + y] = tile[y % T][x % T]

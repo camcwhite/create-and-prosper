@@ -5102,6 +5102,8 @@ def build_titan():
                                                                    B("methane_bucket"): {"burn_time": 24000}})
 
     # --------------------------------------------------------------- metano líquido
+    for rel_, ticks in (("still", 4), ("flow", 2)):  # fork: animated
+        write(f"assets/{NS}/textures/block/methane_{rel_}.png.mcmeta", {"animation": {"frametime": ticks}})
     write(f"assets/{NS}/models/block/methane.json", {"textures": {"particle": rl("block/methane_still")}})
     bstate("methane", {"": {"model": rl("block/methane")}})
     write(f"assets/{NS}/models/item/methane_bucket.json", {"parent": "minecraft:item/generated", "textures": {"layer0": rl("item/methane_bucket")}})
