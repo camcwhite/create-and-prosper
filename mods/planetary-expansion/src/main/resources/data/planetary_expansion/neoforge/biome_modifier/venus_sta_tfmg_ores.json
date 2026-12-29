@@ -1,0 +1,11 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#planetary_expansion:venus_biomes",
+  "features": [
+    "planetary_expansion:venus/sta_uranium",
+    "planetary_expansion:venus/tfmg_lead",
+    "planetary_expansion:venus/sta_fluorite",
+    "planetary_expansion:venus/sta_zirconium"
+  ],
+  "step": "underground_ores"
+}

@@ -9,7 +9,7 @@
       "item": "create:fluid_pipe"
     },
     "L": {
-      "item": "planetary_expansion:lead_sheet"
+      "tag": "c:plates/lead"
     },
     "M": {
       "item": "rocketnautics:thruster_mount"

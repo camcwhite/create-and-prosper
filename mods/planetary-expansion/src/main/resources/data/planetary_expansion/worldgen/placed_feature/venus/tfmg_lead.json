@@ -1,9 +1,9 @@
 {
-  "feature": "createnuclear:thorium_ore",
+  "feature": "tfmg:lead_ore",
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 24
+      "count": 20
     },
     {
       "type": "minecraft:in_square"
@@ -13,7 +13,7 @@
       "height": {
         "type": "minecraft:trapezoid",
         "min_inclusive": {
-          "absolute": -40
+          "absolute": -30
         },
         "max_inclusive": {
           "absolute": 70

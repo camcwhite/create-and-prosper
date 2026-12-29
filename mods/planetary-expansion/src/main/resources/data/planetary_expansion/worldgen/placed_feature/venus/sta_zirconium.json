@@ -1,9 +1,9 @@
 {
-  "feature": "createnuclear:uranium_ore",
+  "feature": "sta:zirconium_deposit",
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 20
+      "count": 14
     },
     {
       "type": "minecraft:in_square"
@@ -16,7 +16,7 @@
           "absolute": -63
         },
         "max_inclusive": {
-          "absolute": 40
+          "absolute": 70
         }
       }
     },

@@ -7,7 +7,7 @@ config="planetary_expansion.mixins.json"
 
 [[mods]]
 modId="planetary_expansion"
-version="1.0.5.3"
+version="1.0.5.3-sta.1"
 displayName="Cosmonautics: Planetary Expansion"
 authors="Antme08"
 logoFile="logo.png"
@@ -26,7 +26,7 @@ Inertial Dampener and the Methane Thruster Mount.
 [[dependencies.planetary_expansion]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.1,)"
+versionRange="[21.1.252,)"
 ordering="NONE"
 side="BOTH"
 
@@ -58,11 +58,18 @@ versionRange="[2.0.3,)"
 ordering="AFTER"
 side="BOTH"
 
-# Obligatorio desde 0.7.2: minerales de Venus, láminas de plomo y protección contra la radiación de la Hazard Armor
+# Fork: Venus ores, Mars loot and the Hazard Armor's protection come from Split the Atom and TFMG
 [[dependencies.planetary_expansion]]
-modId="createnuclear"
+modId="sta"
 type="required"
-versionRange="[2.0,)"
+versionRange="[0.7,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.planetary_expansion]]
+modId="tfmg"
+type="required"
+versionRange="[1.3,)"
 ordering="AFTER"
 side="BOTH"
 
