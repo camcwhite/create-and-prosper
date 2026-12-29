@@ -1,7 +1,7 @@
 # Technical Specification: Create: Minting (Fork of Minting - Custom Coins)
 
 **Upstream Base:** `Minting - Custom Coins` v`1.0.0` by `brooke-ec` (MIT License, Modrinth `byCUqseH`, inspected in `/workspace/minting-eval/`)  
-**Target Platform:** Minecraft `1.21.1`, NeoForge `[21.1.265,)`  
+**Target Platform:** Minecraft `1.21.1`, NeoForge `[21.1.268,)`  
 **Target Mod Stack:**
 - **Create** `6.0.10` (required: Deployer on a belt or Depot for minting, plus the Mechanical Press that makes the metal sheets themselves)
 - **Create: The Factory Must Grow (TFMG)** `1.3.3a-community` (provides `tfmg:steel_ingot` / `#c:ingots/steel` and `tfmg:heavy_plate` / `#c:plates/steel`)
@@ -10,7 +10,12 @@
 
 **Later update:** Banknotes are specified separately in `create-minting-cash.md`.
 
-> **Status:** Spec-only. No fork source code has been modified or built yet. The previous three-step nugget version is saved as `SPEC.before-sheets.md`.
+> **Status:** Implemented in `mods/create-minting` 1.2.0. Decisions and findings from the build:
+> - `minting:minter` holds the engraver's account ID and name, decided by Cam. Only the ID counts when comparing items, so a renamed player keeps their currency and nobody can take it over with their old name.
+> - JEI display recipes must *not* use the `_manual_only` suffix, because Create's JEI category hides those IDs. They never match anything instead.
+> - The §4.1 dupe could not be reproduced: upstream's logic conserves items for every click type tested. It was rewritten more simply anyway.
+> - After the server config is edited in a running world, minting uses the new count at once, but JEI shows the old one until `/reload` or a restart.
+> - Tested in game with TFMG `1.3.3a-community`, Create Deco `2.1.3`, CC: Tweaked `1.120.2` and JEI `19.57.0.449`.
 
 ---
 
@@ -32,8 +37,8 @@
 - **Signing on Engraving (`EngravingMenu` / `ServerboundEngravePacket`):**
   - When a player engraves a blank steel ingot into a `minting:striking_die`, the server writes **two** DataComponents onto the die:
     - `minting:shape` — 10×10 bitmap (4 depth levels per pixel, 25 bytes).
-    - `minting:minter` — the engraving player's username (`player.getGameProfile().getName()`).
-  - **Re-engraving anti-forgery rule:** Re-engraving an existing die *always* overwrites `minting:minter` with the username of the player performing the re-engraving, so no player can modify a stolen die's emblem while retaining the original owner's signature.
+    - `minting:minter` — the engraving player's account ID and username (`player.getGameProfile()`).
+  - **Re-engraving anti-forgery rule:** Re-engraving an existing die *always* overwrites `minting:minter` with the signature of the player performing the re-engraving, so no player can modify a stolen die's emblem while retaining the original owner's signature.
   - Tooltip on `minting:striking_die` displays the engraver (`Signed by <minter>`) and a preview/indicator that it is ready for a Deployer.
   - Striking Dies have **no durability** and are **not consumed** during minting.
 
@@ -112,7 +117,7 @@ Cost: 1 steel ingot, 3 steel plates (4 steel ingots total) and 1 Create shaft. T
 - Return a small per-call subclass of `DeployerApplicationRecipe` built with `toolNotConsumed()`. `shouldKeepHeldItem()` is only checked on `ItemApplicationRecipe` instances. Override `rollResults(...)` to return a copy of the precomputed output.
 - Use a priority of about 80, between Create's default `50` and sequenced assembly's `100`. CBC uses 25 and Voltworks uses 100 for its own items. The Punch and Die are specific to this mod, so no overlap is expected.
 - If the matching fails, add nothing, so the item passes through unprocessed.
-- **JEI:** generate display recipes per material with `create:deploying` and an ID ending in `_manual_only`. Create never automates those IDs, so a display recipe cannot produce an unsigned coin or skip the config count. Blanking display outputs can show the `components` patch (`ProcessingOutput` accepts `components`).
+- **JEI:** generate `create:deploying` display recipes per material whose `matches()` is always false, so a Deployer can never run them. Don't give them an ID ending in `_manual_only`: Create's JEI category removes those.
 - There is no hand-crafting or hand-use path. Neither step is a `create:item_application` recipe, so coins can only be made by a Deployer.
 
 ### 2.3 Manual Coining Press Disposition
@@ -173,8 +178,6 @@ Netherite is deliberately **not** a coin material. In this pack it is treated li
 
 ---
 
----
-
 ## 5. Compatibility & Future Digital Banking
 
 - **Create Filters & Logistics:**
@@ -202,17 +205,17 @@ Create Deco's coins no longer conflict with minting, because Deco presses nugget
 ---
 
 ## 6. Verification Checklist (When Building)
-- [ ] Engraving a `#c:ingots/steel` ingot produces a `minting:striking_die` with both `minting:shape` and `minting:minter` set to the engraver's username.
-- [ ] Re-engraving another player's die overwrites `minting:minter` with the new engraver's username.
-- [ ] The Blanking Punch crafts from steel ingot, steel plates, and a shaft.
-- [ ] For each of the 5 materials (copper, iron, gold, brass, steel), a Deployer holding the Punch turns 1 sheet into 4 `minting:planchet` carrying the matching `minting:material`, and the Punch stays in the Deployer.
-- [ ] No netherite coin material, netherite sheet, or `#c:plates/netherite` tag is registered.
-- [ ] Changing `blanking.planchets_per_sheet`, or a material's own `planchets_per_sheet`, changes the output count.
-- [ ] A Deployer holding a signed Die strikes each planchet on a belt or Depot into a custom-rendered `minting:coin` with the Die's `shape` and `minter` and the planchet's material. The Die is not consumed.
-- [ ] An unsigned Die, or a planchet without `minting:material`, produces nothing and passes through.
-- [ ] A two-Deployer belt line (Punch, then Die) runs unattended and turns one sheet into four coins.
-- [ ] JEI shows both steps, and no display-only recipe ever runs on a Deployer.
-- [ ] No remaining minting recipe uses nuggets, and nuggets are ignored by the Punch. Create Deco's coin pressing still works if left enabled.
-- [ ] Two coins with identical 10×10 designs from different engravers do **not** stack, and a Create List Filter (Respect Data ON) accepts only the genuine minter's coin.
-- [ ] Partial pickups and shift-clicks in `EngravingMenu` neither dupe nor void items.
-- [ ] Dedicated server safely runs ComputerCraft `getItemDetail()` on a `minting:coin` and a `minting:planchet` with zero client-class errors.
+- [x] Engraving a `#c:ingots/steel` ingot produces a `minting:striking_die` with both `minting:shape` and `minting:minter` set to the engraver's account.
+- [x] Re-engraving another player's die overwrites `minting:minter` with the new engraver's account.
+- [x] The Blanking Punch crafts from steel ingot, steel plates, and a shaft.
+- [x] For each of the 5 materials (copper, iron, gold, brass, steel), a Deployer holding the Punch turns 1 sheet into 4 `minting:planchet` carrying the matching `minting:material`, and the Punch stays in the Deployer.
+- [x] No netherite coin material, netherite sheet, or `#c:plates/netherite` tag is registered.
+- [x] Changing `blanking.planchets_per_sheet`, or a material's own `planchets_per_sheet`, changes the output count.
+- [x] A Deployer holding a signed Die strikes each planchet on a belt or Depot into a custom-rendered `minting:coin` with the Die's `shape` and `minter` and the planchet's material. The Die is not consumed.
+- [x] An unsigned Die, or a planchet without `minting:material`, produces nothing and passes through.
+- [x] A two-Deployer belt line (Punch, then Die) runs unattended and turns one sheet into four coins.
+- [x] JEI shows both steps, and no display-only recipe ever runs on a Deployer.
+- [x] No remaining minting recipe uses nuggets, and nuggets are ignored by the Punch. Create Deco's coin pressing still works if left enabled.
+- [x] Two coins with identical 10×10 designs from different engravers do **not** stack, and a Create List Filter (Respect Data ON) accepts only the genuine minter's coin.
+- [x] Partial pickups and shift-clicks in `EngravingMenu` neither dupe nor void items.
+- [x] Dedicated server safely runs ComputerCraft `getItemDetail()` on a `minting:coin` and a `minting:planchet` with zero client-class errors.
