@@ -22,7 +22,7 @@ right click. The striking die is signed with your account, and engraving an exis
 Every step is done by a Create machine over a belt or depot:
 
 1. A Deployer holding a **blanking punch** cuts a metal sheet into four unfinished planchets.
-2. A Spout washes each planchet with 250 mB of water.
+2. A Spout washes each planchet with 50 mB of water, so a bucket is enough for 20.
 3. A Mechanical Press flattens it, which finishes the planchet.
 4. A Deployer holding your **signed die** strikes the planchet into a coin.
 

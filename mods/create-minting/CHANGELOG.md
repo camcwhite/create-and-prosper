@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+### Changed
+- Washing a planchet takes 50 mB of water instead of 250 mB, so a bucket is enough for 20 coins.
+
 ## 1.3.0
 
 ### Changed

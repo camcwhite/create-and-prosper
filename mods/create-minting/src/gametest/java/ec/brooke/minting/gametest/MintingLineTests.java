@@ -298,6 +298,25 @@ public class MintingLineTests {
                 .thenSucceed();
     }
 
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void bucketWashesTwentyPlanchets(GameTestHelper helper) {
+        helper.setBlock(LEFT, AllBlocks.DEPOT.get());
+        helper.setBlock(LEFT.above(2), AllBlocks.SPOUT.get());
+        helper.startSequence()
+                .thenIdle(READY)
+                .thenExecute(() -> {
+                    IFluidHandler tank = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(LEFT.above(2)), Direction.UP);
+                    helper.assertValueEqual(tank.fill(new FluidStack(Fluids.WATER, 1000), IFluidHandler.FluidAction.EXECUTE), 1000, "water added");
+                    insert(helper, LEFT, TestItems.unfinished("copper", 0).copyWithCount(20));
+                })
+                .thenWaitUntil(() -> assertHolds(helper, LEFT, TestItems.unfinished("copper", 1), 20))
+                .thenExecute(() -> {
+                    IFluidHandler tank = helper.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, helper.absolutePos(LEFT.above(2)), Direction.UP);
+                    helper.assertValueEqual(tank.getFluidInTank(0).getAmount(), 0, "water left");
+                })
+                .thenSucceed();
+    }
+
     // Other machines
 
     /** Create Deco presses nuggets into its own coins, which minting used to get in the way of */

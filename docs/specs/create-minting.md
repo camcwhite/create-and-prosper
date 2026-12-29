@@ -10,7 +10,7 @@
 
 **Later update:** Banknotes are specified separately in `create-minting-cash.md`.
 
-> **Status:** Implemented in `mods/create-minting` 1.3.0, which added the finishing steps (§2.2, Step 2) at Cam's request. Decisions and findings from the build:
+> **Status:** Implemented in `mods/create-minting` 1.3.1. The finishing steps (§2.2, Step 2) were added in 1.3.0 at Cam's request. Decisions and findings from the build:
 > - `minting:minter` holds the engraver's account ID and name, decided by Cam. Only the ID counts when comparing items, so a renamed player keeps their currency and nobody can take it over with their old name.
 > - JEI display recipes must *not* use the `_manual_only` suffix, because Create's JEI category hides those IDs. They never match anything instead.
 > - The §4.1 dupe could not be reproduced: upstream's logic conserves items for every click type tested. It was rewritten more simply anyway.
@@ -50,7 +50,7 @@ Every step is done by a Create machine on a belt or Depot. Minting uses no nugge
    │  Step 1, Blanking: Deployer holding a steel Blanking Punch (kept in hand)
    ▼
 4 × [Unfinished Planchet]  (minting:planchet, components: minting:material + create:sequenced_assembly)
-   │  Step 2, Finishing, once per planchet: Spout (250 mB water) → Mechanical Press
+   │  Step 2, Finishing, once per planchet: Spout (50 mB water) → Mechanical Press
    ▼
 [Coin Planchet]        (minting:planchet, component: minting:material)
    │  Step 3, Striking: Deployer holding the Signed Striking Die (kept in hand)
@@ -99,9 +99,9 @@ Cost: 1 steel ingot, 3 steel plates (4 steel ingots total) and 1 Create shaft. T
 - An optional per-material field `planchets_per_sheet` in the material JSON overrides the config for that material only, so a datapack can tune one tier.
 
 #### Step 2: Finishing
-- One `create:sequenced_assembly` recipe per material, `minting:finishing/<namespace>/<path>`: filling with 250 mB `#minecraft:water` (wash), then pressing (flatten). Cam chose this over a longer line with two presses, to keep it game-friendly.
+- One `create:sequenced_assembly` recipe per material, `minting:finishing/<namespace>/<path>`: filling with 50 mB `#minecraft:water` (wash), then pressing (flatten). Cam chose this over a longer line with two presses, to keep it game-friendly.
 - The planchet is its own transitional item, so there is no extra item. While it has Create's `create:sequenced_assembly` component it is named "Unfinished Copper Planchet" and shows Create's progress bar and next steps. The press removes the component.
-- It runs once per planchet, not once per sheet, so every coin gets the full processing. Four planchets use one bucket of water.
+- It runs once per planchet, not once per sheet, so every coin gets the full processing. One bucket of water washes 20 planchets.
 - The recipes are generated for every registered material, so datapack materials get them too. A datapack recipe with the same ID replaces the steps.
 - Create only supports pressing, filling, deploying and cutting in a sequenced assembly, so an Encased Fan can't be one of the steps.
 

@@ -27,8 +27,8 @@ import java.util.function.UnaryOperator;
  * Data packs can replace the steps with a sequenced assembly recipe of the same id.
  */
 public class FinishingRecipe extends SequencedAssemblyRecipe {
-    /** So that the four planchets from a sheet use a bucket */
-    private static final int WATER = 250;
+    /** A bucket washes 20 planchets */
+    private static final int WATER = 50;
 
     FinishingRecipe(ResourceKey<CoinMaterial> material) {
         super(AllRecipeTypes.SEQUENCED_ASSEMBLY.getSerializer());
