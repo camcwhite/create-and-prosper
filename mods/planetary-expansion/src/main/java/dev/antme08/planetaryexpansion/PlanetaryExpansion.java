@@ -84,6 +84,7 @@ public final class PlanetaryExpansion {
         dev.antme08.planetaryexpansion.velo.VeloBlocks.register(modBus); // 1.0.3: Velo, luna de cristal de Cerúlea
         dev.antme08.planetaryexpansion.ferra.FerraBlocks.register(modBus); // 1.0.3: Ferra, luna de óxido de Cerúlea
         dev.antme08.planetaryexpansion.titan.TitanBlocks.register(modBus); // 1.0.4: Titán, luna de Saturno
+        dev.antme08.planetaryexpansion.nitrogen.LiquidNitrogen.register(modBus); // fork: replaces Create: Nuclear's
         dev.antme08.planetaryexpansion.fulgor.FulgorBlocks.register(modBus); // 1.0.4: Fulgor, luna de tormentas de Aurelia
         dev.antme08.planetaryexpansion.engine.MethaneEngine.registerIfCompatible(modBus); // 1.0.4: soporte de motor de metano
         dev.antme08.planetaryexpansion.ferra.mobs.FerraMobs.register(modBus); // 1.0.3: gusano de óxido y rastreador ciego
@@ -119,6 +120,7 @@ public final class PlanetaryExpansion {
             dev.antme08.planetaryexpansion.cerulea.mobs.client.CeruleaMobsClient.register(modBus); // 1.0.3
             dev.antme08.planetaryexpansion.ferra.mobs.client.FerraMobsClient.register(modBus); // 1.0.3
             dev.antme08.planetaryexpansion.titan.client.TitanClient.register(modBus); // 1.0.4
+            dev.antme08.planetaryexpansion.nitrogen.client.LiquidNitrogenClient.register(modBus); // fork
             dev.antme08.planetaryexpansion.titan.mobs.client.TitanMobsClient.register(modBus); // 1.0.4: criaturas de Titán
             dev.antme08.planetaryexpansion.fulgor.mobs.client.FulgorMobsClient.register(modBus); // 1.0.4: criaturas de Fulgor
             NeoForge.EVENT_BUS.register(dev.antme08.planetaryexpansion.client.ThermalLavaVision.class); // 0.7.64

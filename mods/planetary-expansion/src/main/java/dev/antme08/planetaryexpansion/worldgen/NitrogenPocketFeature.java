@@ -1,13 +1,11 @@
 package dev.antme08.planetaryexpansion.worldgen;
 
+import dev.antme08.planetaryexpansion.nitrogen.LiquidNitrogen;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -17,15 +15,14 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 /**
  * Bolsas subterráneas de nitrógeno líquido (0.7.42, petición del usuario: comunes en el mundo helado y poco comunes
- * en Thalassa, de tamaños variados). Un elipsoide hueco: la mitad de abajo llena de nitrógeno líquido de Create
- * Nuclear, el resto de aire, y un borde de hielo azul donde el nitrógeno toca la roca (como la piedra que rodea los
+ * en Thalassa, de tamaños variados). Un elipsoide hueco: la mitad de abajo llena de nitrógeno líquido
+ * (LiquidNitrogen), el resto de aire, y un borde de hielo azul donde el nitrógeno toca la roca (como la piedra que rodea los
  * lagos de lava). Solo se pone si todo el hueco y su borde son roca maciza: nunca se abre a una cueva, al mar ni al
  * vacío, así que el nitrógeno no se derrama.
  */
 public class NitrogenPocketFeature extends Feature<NitrogenPocketFeature.Config> {
     public static final DeferredHolder<Feature<?>, NitrogenPocketFeature> POCKET =
             VenusLavaVentFeature.FEATURES.register("nitrogen_pocket", NitrogenPocketFeature::new);
-    private static final ResourceLocation NITROGEN = ResourceLocation.fromNamespaceAndPath("createnuclear", "nitrogen");
 
     static void touch() {}
 
@@ -50,9 +47,7 @@ public class NitrogenPocketFeature extends Feature<NitrogenPocketFeature.Config>
 
     @Override
     public boolean place(FeaturePlaceContext<Config> ctx) {
-        Block n2 = BuiltInRegistries.BLOCK.get(NITROGEN);
-        if (n2 == Blocks.AIR) return false;
-        BlockState fluid = n2.defaultBlockState();
+        BlockState fluid = LiquidNitrogen.BLOCK.get().defaultBlockState();
         WorldGenLevel level = ctx.level();
         RandomSource r = ctx.random();
         Config c = ctx.config();
