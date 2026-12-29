@@ -13,9 +13,10 @@ public class CoinTexture {
     private static final int OFFSET = 3;
     private static final float BITMAP_1 = 0.85f;
     private static final float BITMAP_2 = 0.50f;
-    private static final float IMPRINT_STEP = 0.15f;
     private static final float BEVEL_DARK = 0.20f;
     private static final float BEVEL_LIGHT = 0.45f;
+    /** Empty pixels on either side of each row of a planchet */
+    private static final int[] DISC_INSET = {3, 2, 1, 0, 0, 0, 0, 1, 2, 3};
 
     private CoinTexture() {
     }
@@ -48,19 +49,18 @@ public class CoinTexture {
     }
 
     private static int engrave(int px, int dark, Bitmap bitmap, int x, int y, CoinStyle style) {
-        if (style != CoinStyle.COIN && !CoinStyle.isInDisc(x, y)) return 0;
-        int depth = 3 - bitmap.get(x, y);
+        if (style == CoinStyle.PLANCHET) return isInDisc(x, y) ? px : 0;
 
-        return switch (style) {
-            case PLANCHET -> px;
-            case IMPRINTED -> depth == 0 ? px : mix(px, dark, depth * IMPRINT_STEP);
-            case COIN -> switch (depth) {
-                case 0 -> px;
-                case 1 -> mix(px, dark, BITMAP_2);
-                case 2 -> mix(px, dark, BITMAP_1);
-                default -> 0;
-            };
+        return switch (3 - bitmap.get(x, y)) {
+            case 0 -> px;
+            case 1 -> mix(px, dark, BITMAP_2);
+            case 2 -> mix(px, dark, BITMAP_1);
+            default -> 0;
         };
+    }
+
+    private static boolean isInDisc(int x, int y) {
+        return x >= DISC_INSET[y] && x < Bitmap.SIZE - DISC_INSET[y];
     }
 
     private static boolean isTransparent(int abgr) {
