@@ -6,9 +6,9 @@ Replaces Create: Nuclear with Create: Split the Atom (STA) and Create: The Facto
 - Venus has STA uranium, fluorite and zirconium and TFMG lead, instead of Create: Nuclear's uranium, thorium, lead and nitrate.
 - The Mars ruin chest has STA uranium and fluorite and TFMG lead. The meteorite cores that held Create: Nuclear uranium and
   thorium hold STA uranium and fluorite.
-- New liquid nitrogen. It fills the underground pockets of the Ice World and Thalassa. To make 500 mB, put 1000 mB of air,
-  250 mB of cooling fluid and 1 packed ice in a TFMG Chemical Vat with a centrifuge.
-  **Known problem:** this recipe never runs yet, because TFMG's neon recipe uses the same centrifuge and takes the air first.
+- New liquid nitrogen. It fills the underground pockets of the Ice World and Thalassa. To make it, distill
+  air in a TFMG distillation tower with exactly 2 outputs and a heated steel tank at least 4 blocks tall: 1000 mB of air gives
+  250 mB of liquid nitrogen (lower output) and 60 mB of Deep Seas oxygen (upper output).
 - The warp drive, space transporter and inertial dampener also take TFMG cooling fluid, at twice the fluid and twice the
   cooldown time. Their texts say "coolant".
 - STA treats the Hazard Armor as a hazmat suit, and its helmet as a respirator.

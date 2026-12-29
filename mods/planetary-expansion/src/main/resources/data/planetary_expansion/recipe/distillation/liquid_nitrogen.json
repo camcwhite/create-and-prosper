@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tfmg"
+    }
+  ],
+  "type": "tfmg:distillation",
+  "ingredients": [
+    {
+      "type": "neoforge:tag",
+      "tag": "c:air",
+      "amount": 1000
+    }
+  ],
+  "processing_time": 600,
+  "results": [
+    {
+      "id": "planetary_expansion:liquid_nitrogen",
+      "amount": 250
+    },
+    {
+      "id": "create_submarine:oxygen",
+      "amount": 60
+    }
+  ]
+}

@@ -1852,15 +1852,15 @@ def build_liquid_nitrogen():
     LANG_ES[f"item.{NS}.liquid_nitrogen_bucket"] = "Cubo de nitrógeno líquido"
     write("data/c/tags/fluid/nitrogen.json", {"replace": False, "values": [rl("liquid_nitrogen"), rl("flowing_liquid_nitrogen")]})
     write("data/c/tags/item/buckets/nitrogen.json", {"replace": False, "values": [rl("liquid_nitrogen_bucket")]})
-    # air liquefaction in a TFMG Chemical Vat, with the industrial mixer as a centrifuge
-    data("recipe/vat/liquid_nitrogen", {
+    # Fractional distillation of air in a TFMG distillation tower. Not a vat recipe: there, TFMG's neon recipe takes the air.
+    # The tower only runs a recipe with as many results as it has outputs, so this needs exactly two, bottom to top:
+    # nitrogen, oxygen (Deep Seas).
+    data("recipe/distillation/liquid_nitrogen", {
         "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "tfmg"}],
-        "type": "tfmg:vat",
-        "ingredients": [{"type": "neoforge:single", "amount": 1000, "fluid": "tfmg:air"},
-                        {"type": "neoforge:single", "amount": 250, "fluid": "tfmg:cooling_fluid"},
-                        {"item": "minecraft:packed_ice"}],
-        "machines": ["tfmg:centrifuge"], "min_size": 1, "processing_time": 100,
-        "results": [{"amount": 500, "id": rl("liquid_nitrogen")}]})
+        "type": "tfmg:distillation",
+        "ingredients": [{"type": "neoforge:tag", "tag": "c:air", "amount": 1000}],
+        "processing_time": 600,
+        "results": [{"id": rl("liquid_nitrogen"), "amount": 250}, {"id": "create_submarine:oxygen", "amount": 60}]})
 
 
 def build_oxylite():
