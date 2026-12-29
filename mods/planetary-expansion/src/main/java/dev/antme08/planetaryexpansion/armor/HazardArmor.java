@@ -35,7 +35,8 @@ import java.util.Optional;
  * Cada pieza hereda de la pieza equivalente de Cosmonautics, como los otros trajes. Además:
  *  - calor y lluvia ácida de Venus: -25 % por pieza, inmune con el traje completo (ver weather/VenusHazards);
  *  - radiación de Create Nuclear: +0.25 del atributo createnuclear:generic.irradiated_resistance por pieza, lo mismo
- *    que da su traje antirradiación (4 piezas = protección total). Create Nuclear es obligatorio desde 0.7.2.
+ *    que da su traje antirradiación (4 piezas = protección total), si está instalado;
+ *  - in this fork, Split the Atom treats it like its hazmat suit (tags sta:protective_clothing and sta:respirators).
  */
 public final class HazardArmor {
     private HazardArmor() {}
@@ -55,9 +56,6 @@ public final class HazardArmor {
             () -> new HazardLeggingsItem(ArmorMaterials.NETHERITE, piece(ArmorItem.Type.LEGGINGS), TEXTURE_LOC));
     public static final DeferredItem<HazardBootsItem> BOOTS = ITEMS.register("hazard_boots",
             () -> new HazardBootsItem(ArmorMaterials.NETHERITE, piece(ArmorItem.Type.BOOTS), TEXTURE_LOC));
-
-    /** Lámina de plomo (prensa de Create con plomo de Create Nuclear): ingrediente de la Hazard Armor. */
-    public static final DeferredItem<Item> LEAD_SHEET = ITEMS.registerSimpleItem("lead_sheet");
 
     private static Item.Properties piece(ArmorItem.Type type) {
         return new Item.Properties().stacksTo(1).fireResistant().durability(type.getDurability(NETHERITE_DURABILITY));
@@ -81,7 +79,7 @@ public final class HazardArmor {
         ResourceLocation tab = event.getTabKey().location();
         if (!tab.getNamespace().equals("rocketnautics") || !tab.getPath().equals("world_tab")) return;
         try {
-            for (DeferredItem<? extends Item> item : new DeferredItem[]{LEAD_SHEET, HELMET, CHESTPLATE, LEGGINGS, BOOTS}) {
+            for (DeferredItem<? extends Item> item : new DeferredItem[]{HELMET, CHESTPLATE, LEGGINGS, BOOTS}) {
                 event.accept(SuitFluids.charged(item.get().getDefaultInstance()), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             }
         } catch (RuntimeException e) {

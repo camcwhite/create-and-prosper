@@ -22,7 +22,7 @@ import shutil
 import sys
 
 NS = "planetary_expansion"
-MOD_VERSION = "1.0.5"
+MOD_VERSION = "1.0.5.3-sta.1"
 
 VANILLA = sys.argv[1]
 OUT = sys.argv[2]
@@ -1118,7 +1118,7 @@ def build_thalassa():
 #   - sin aire respirable, atmósfera densa (presión alta de Sable), neblina amarilla permanente (60 bloques; 40 en la lluvia fuerte)
 #   - gravedad casi como la de la Tierra
 #   - calor en todas partes y tormentas de lluvia ácida frecuentes (weather/VenusHazards)
-#   - hierro, cobre y oro normales; minerales de Create Nuclear más comunes que en la Tierra (si está instalado)
+#   - hierro, cobre y oro normales; minerales de Split the Atom y TFMG más comunes que en la Tierra
 # ==========================================================================
 VENUS_PLAINS_Y = 70
 
@@ -1261,19 +1261,20 @@ def build_venus():
         ore("ore_gold", "minecraft:ore_gold", 5, -64, 32, "minecraft:trapezoid"),
         ore("ore_tuff", "minecraft:ore_tuff", 2, -64, 0),
     ]
-    # Create Nuclear (dependencia obligatoria desde 0.7.2). Más que en la Tierra: allí uranio 4, torio 6,
-    # plomo 10, nitrato 6 por chunk.
-    cn = [
-        ore("cn_uranium", "createnuclear:uranium_ore", 20, -63, 40, "minecraft:trapezoid"),
-        ore("cn_thorium", "createnuclear:thorium_ore", 24, -40, 70, "minecraft:trapezoid"),
-        ore("cn_lead", "createnuclear:lead_ore", 32, -30, 70, "minecraft:trapezoid"),
-        ore("cn_nitrate", "createnuclear:nitrate_ore", 20, -63, 70, "minecraft:trapezoid"),
+    # Fork: Split the Atom and TFMG ores instead of Create Nuclear's. Richer than on Earth, where they place uranium 2,
+    # lead 5, fluorite 4 and zirconium 3 per chunk. Fluorite and zirconium only replace stone, so nothing appears where the
+    # attempt lands in deepslate.
+    nuclear_ores = [
+        ore("sta_uranium", "sta:uranium_deposit", 12, -63, 40, "minecraft:trapezoid"),
+        ore("tfmg_lead", "tfmg:lead_ore", 20, -30, 70, "minecraft:trapezoid"),
+        ore("sta_fluorite", "sta:fluorite_deposit", 14, -40, 70, "minecraft:trapezoid"),
+        ore("sta_zirconium", "sta:zirconium_deposit", 14, -63, 70, "minecraft:trapezoid"),
     ]
     data("tags/worldgen/biome/venus_biomes", {"values": [rl(b) for b in VENUS_BIOMES]})
-    data("neoforge/biome_modifier/venus_createnuclear_ores", {
+    data("neoforge/biome_modifier/venus_sta_tfmg_ores", {
         "type": "neoforge:add_features",
         "biomes": f"#{NS}:venus_biomes",
-        "features": cn,
+        "features": nuclear_ores,
         "step": "underground_ores",
     })
 
@@ -1403,11 +1404,9 @@ def build_venus_hazard_data():
     ]:
         LANG_EN[f"{W}.{key}"] = en
         LANG_ES[f"{W}.{key}"] = es
-    # Hazard Armor: cuenta como traje antirradiación para Create Nuclear (logros)
-    write("data/createnuclear/tags/item/anti_radiation_armor.json",
-          {"replace": False, "values": [rl(f"hazard_{p}") for p in PIECES]})
-    # OJO: NO en createnuclear:anti_radiation_helmet: esa etiqueta pone la vista de máscara de gas de Create Nuclear
-    # (pantalla verde con el borde negro) y el usuario no la quiere (0.7.3).
+    # Fork: Split the Atom treats the Hazard Armor like its hazmat suit: every piece is sealed and the helmet filters the air
+    write("data/sta/tags/item/protective_clothing.json", {"replace": False, "values": [rl(f"hazard_{p}") for p in PIECES]})
+    write("data/sta/tags/item/respirators.json", {"replace": False, "values": [rl("hazard_helmet")]})
 
 
 # ==========================================================================
@@ -1773,10 +1772,10 @@ def build_armor():
     for piece in ("helmet", "chestplate", "leggings", "boots"):
         LANG_EN[f"{T}.{piece}"] = LANG_EN[f"tooltip.{NS}.impact.{piece}"] if piece != "boots" else "Works like the Copper Anchor Boots."
         LANG_ES[f"{T}.{piece}"] = LANG_ES[f"tooltip.{NS}.impact.{piece}"] if piece != "boots" else "Funcionan como las Botas ancla de cobre."
-    LANG_EN[f"{T}.piece"] = "Each piece: -25% Venus heat and acid rain, +25% radiation resistance (Create Nuclear)."
-    LANG_ES[f"{T}.piece"] = "Cada pieza: -25 % de calor y lluvia ácida de Venus y +25 % de resistencia a la radiación (Create Nuclear)."
-    LANG_EN[f"{T}.set"] = "Full set: immune to Venus heat, acid rain and radiation."
-    LANG_ES[f"{T}.set"] = "Traje completo: inmune al calor y la lluvia ácida de Venus y a la radiación."
+    LANG_EN[f"{T}.piece"] = "Each piece: -25% Venus heat and acid rain, sealed contamination protection (STA); helmet acts as respirator."
+    LANG_ES[f"{T}.piece"] = "Cada pieza: -25 % de calor y lluvia ácida de Venus y protección sellada contra la contaminación (STA); el casco actúa como respirador."
+    LANG_EN[f"{T}.set"] = "Full set: immune to Venus heat and acid rain; full STA hazmat contamination & fallout filtration (does not block direct gamma/neutron rays)."
+    LANG_ES[f"{T}.set"] = "Traje completo: inmune al calor y la lluvia ácida de Venus; protección hazmat completa de STA contra la contaminación y la lluvia radiactiva (no detiene los rayos gamma ni los neutrones directos)."
 
 
 def build_new_suit_texts():
@@ -1816,8 +1815,7 @@ ARMOR_RECIPES = {
     "chestplate": ["N N", "THT", "SZS"],
 }
 ARMOR_SHEETS = {"impact": "createdeco:industrial_iron_sheet", "glacial": "create:iron_sheet",
-                "hazard": f"{NS}:lead_sheet",
-                "sea_diver": "create:brass_sheet"}  # 0.7.24: láminas de latón, como la escafandra  # lámina de plomo (prensa de Create + plomo de Create Nuclear)
+                "sea_diver": "create:brass_sheet"}  # 0.7.24: láminas de latón, como la escafandra
 ARMOR_KEYS = {"N": "minecraft:netherite_ingot", "T": "rocketnautics:titanium_alloy_sheet",
               "G": "minecraft:tinted_glass", "H": "create:fluid_tank", "Z": "rocketnautics:titanium_nozzle"}
 
@@ -1833,15 +1831,36 @@ def build_armor_recipes():
         data(f"recipe/basic_{piece}", {"type": "minecraft:crafting_shaped", "category": "equipment", "pattern": pattern,
                                        "key": {k: {"item": keys[k]} for k in sorted(used)},
                                        "result": {"id": rl(f"basic_{piece}"), "count": 1}})
-    # Lámina de plomo (prensa de Create + plomo de Create Nuclear). Desde 0.7.64 ya no hace falta para la Hazard
-    # (que sale de la plantilla de Venus), pero se mantiene: hay jugadores con láminas y es c:plates/lead para otros mods.
-    write_bytes(f"assets/{NS}/textures/item/lead_sheet.png", open(os.path.join(DESIGNS, "lead_sheet.png"), "rb").read())
-    write(f"assets/{NS}/models/item/lead_sheet.json", {"parent": "minecraft:item/generated", "textures": {"layer0": rl("item/lead_sheet")}})
-    LANG_EN[f"item.{NS}.lead_sheet"] = "Lead Sheet"
-    LANG_ES[f"item.{NS}.lead_sheet"] = "Lámina de plomo"
-    data("recipe/pressing/lead_sheet", {"type": "create:pressing", "ingredients": [{"tag": "c:ingots/lead"}],
-                                        "results": [{"id": rl("lead_sheet")}]})
-    write("data/c/tags/item/plates/lead.json", {"replace": False, "values": [rl("lead_sheet")]})
+    # Fork: no own lead sheet. TFMG presses c:ingots/lead into tfmg:lead_sheet, and two recipes for the same input clash.
+
+
+def build_liquid_nitrogen():
+    """Fork: own liquid nitrogen (nitrogen/LiquidNitrogen.java) for the ship machines and the underground pockets, instead of
+    Create Nuclear's. The machines take anything in c:nitrogen, or c:cooling_fluid at twice the cost
+    (coolant/CoolantGrade.java). Textures: tools/designs/nitrogen_textures.py."""
+    tex = os.path.join(DESIGNS, "nitrogen")
+    for rel in ("block/liquid_nitrogen_still", "block/liquid_nitrogen_flow", "item/liquid_nitrogen_bucket"):
+        with open(os.path.join(tex, os.path.basename(rel) + ".png"), "rb") as fh:
+            write_bytes(f"assets/{NS}/textures/{rel}.png", fh.read())
+    write(f"assets/{NS}/models/block/liquid_nitrogen.json", {"textures": {"particle": rl("block/liquid_nitrogen_still")}})
+    write(f"assets/{NS}/blockstates/liquid_nitrogen.json", {"variants": {"": {"model": rl("block/liquid_nitrogen")}}})
+    write(f"assets/{NS}/models/item/liquid_nitrogen_bucket.json", {
+        "parent": "minecraft:item/generated", "textures": {"layer0": rl("item/liquid_nitrogen_bucket")}})
+    LANG_EN[f"block.{NS}.liquid_nitrogen"] = "Liquid Nitrogen"
+    LANG_ES[f"block.{NS}.liquid_nitrogen"] = "Nitrógeno líquido"
+    LANG_EN[f"item.{NS}.liquid_nitrogen_bucket"] = "Liquid Nitrogen Bucket"
+    LANG_ES[f"item.{NS}.liquid_nitrogen_bucket"] = "Cubo de nitrógeno líquido"
+    write("data/c/tags/fluid/nitrogen.json", {"replace": False, "values": [rl("liquid_nitrogen"), rl("flowing_liquid_nitrogen")]})
+    write("data/c/tags/item/buckets/nitrogen.json", {"replace": False, "values": [rl("liquid_nitrogen_bucket")]})
+    # air liquefaction in a TFMG Chemical Vat, with the industrial mixer as a centrifuge
+    data("recipe/vat/liquid_nitrogen", {
+        "neoforge:conditions": [{"type": "neoforge:mod_loaded", "modid": "tfmg"}],
+        "type": "tfmg:vat",
+        "ingredients": [{"type": "neoforge:single", "amount": 1000, "fluid": "tfmg:air"},
+                        {"type": "neoforge:single", "amount": 250, "fluid": "tfmg:cooling_fluid"},
+                        {"item": "minecraft:packed_ice"}],
+        "machines": ["tfmg:centrifuge"], "min_size": 1, "processing_time": 100,
+        "results": [{"amount": 500, "id": rl("liquid_nitrogen")}]})
 
 
 def build_oxylite():
@@ -2342,12 +2361,12 @@ def build_warp():
 
     m = f"message.{NS}."
     for key, en, es in [
-            ("warp_summary", "Warp drive: charge %s%% · heat %s%% · nitrogen %s/%s mB",
-             "Motor de distorsión: carga %s%% · calor %s%% · nitrógeno %s/%s mB"),
+            ("warp_summary", "Warp drive: charge %s%% · heat %s%% · coolant %s/%s mB",
+             "Motor de distorsión: carga %s%% · calor %s%% · refrigerante %s/%s mB"),
             ("warp_charge", "Charge: %s%%", "Carga: %s%%"),
             ("warp_heat", "Heat: %s%%", "Calor: %s%%"),
-            ("warp_nitrogen", "Liquid nitrogen: %s/%s mB", "Nitrógeno líquido: %s/%s mB"),
-            ("warp_needs_coolant", "Can't cool down without liquid nitrogen", "No se puede enfriar sin nitrógeno líquido"),
+            ("warp_nitrogen", "Coolant: %s/%s mB", "Refrigerante: %s/%s mB"),
+            ("warp_needs_coolant", "Can't cool down without coolant", "No se puede enfriar sin refrigerante"),
             ("warp_ready", "Ready: choose a planet on the Navigation Console", "Listo: elige un planeta en la consola de navegación"),
             ("warp_not_ready", "Warp drive not ready: %s", "El motor de distorsión no está listo: %s"),
             ("warp_bad_target", "That body can't be reached with the warp drive", "No se puede llegar a ese astro con el motor de distorsión"),
@@ -2360,8 +2379,8 @@ def build_warp():
              "Saltar a otro sistema solar requiere un motor de distorsión estelar"),
             ("warp_needs_overcharge", "An interstellar jump needs 200%% charge (now %s%%)",
              "Un salto interestelar necesita 200%% de carga (ahora %s%%)"),
-            ("warp_needs_n2_interstellar", "An interstellar jump needs %s mB of liquid nitrogen",
-             "Un salto interestelar necesita %s mB de nitrógeno líquido"),
+            ("warp_needs_n2_interstellar", "An interstellar jump needs %s mB of coolant",
+             "Un salto interestelar necesita %s mB de refrigerante"),
             ("warp_ready_interstellar", "Overcharged: ready for an interstellar jump", "Sobrecargado: listo para un salto interestelar"),
             ("warp_stellar_name", "Stellar Warp Drive", "Motor de distorsión estelar")]:
         LANG_EN[m + key] = en
@@ -2398,7 +2417,7 @@ def build_warp():
             ("status_wait", "Contacting the warp drive...", "Contactando con el motor de distorsión..."),
             ("drive", "Warp drive:", "Motor de distorsión:"),
             ("charge", "Charge %s%%", "Carga %s%%"), ("heat", "Heat %s%%", "Calor %s%%"),
-            ("nitrogen", "Nitrogen %s/%s mB", "Nitrógeno %s/%s mB"), ("rpm", "%s RPM", "%s RPM"),
+            ("nitrogen", "Coolant %s/%s mB", "Refrigerante %s/%s mB"), ("rpm", "%s RPM", "%s RPM"),
             ("arrived", "Orbit: %s km", "Órbita: %s km"),
             ("label.gravity", "Gravity", "Gravedad"), ("label.radius", "Radius", "Radio"),
             ("label.air", "Air", "Aire"), ("label.temp", "Temperature", "Temperatura"),
@@ -2406,10 +2425,10 @@ def build_warp():
             ("label.resources", "Resources", "Recursos"), ("label.distance", "Distance", "Distancia"),
             ("status.ready", "Ready", "Listo"), ("status.no_drive", "No warp drive on this ship", "No hay motor de distorsión en esta nave"),
             ("status.jumping", "Jumping...", "Saltando..."), ("status.cooling", "Cooling down", "Enfriándose"),
-            ("status.no_coolant", "Overheated: needs liquid nitrogen to cool down", "Sobrecalentado: necesita nitrógeno líquido para enfriarse"),
+            ("status.no_coolant", "Overheated: needs coolant to cool down", "Sobrecalentado: necesita refrigerante para enfriarse"),
             ("status.no_rotation", "No rotation: can't charge", "Sin rotación: no se carga"),
             ("status.charging", "Charging", "Cargando"),
-            ("status.needs_nitrogen", "Needs 4000 mB of liquid nitrogen", "Necesita 4000 mB de nitrógeno líquido"),
+            ("status.needs_nitrogen", "Needs coolant", "Necesita refrigerante"),
             ("status.not_on_ship", "Must be built on a ship", "Tiene que estar montado en una nave"),
             ("status.not_in_space", "Only works in deep space", "Solo funciona en el espacio profundo"),
             # 1.0.4: transportador espacial (en la superficie de un planeta)
@@ -2440,8 +2459,8 @@ def build_warp():
                            "Un mundo abrasador bajo nubes ámbar, con llanuras de basalto, volcanes en escudo y ríos de lava."),
                   "air": ("Toxic, not breathable", "Tóxico, irrespirable"), "temp": ("Scorching", "Abrasadora"),
                   "hazards": ("Heat, acid rain, lava", "Calor, lluvia ácida, lava"), "armor": ("Hazard Armor", "Armadura Hazard"),
-                  "resources": ("Uranium, thorium, lead and nitrate (Create Nuclear), iron, copper, gold",
-                                "Uranio, torio, plomo y nitrato (Create Nuclear), hierro, cobre, oro")},
+                  "resources": ("Uranium, fluorite, zirconium (STA), lead (TFMG), iron, copper, gold",
+                                "Uranio, fluorita, circonio (STA), plomo (TFMG), hierro, cobre, oro")},
         "mars": {"type": ("Rocky planet", "Planeta rocoso"),
                  "desc": ("A cold red desert with canyons, polar caps and violent dust storms.",
                           "Un desierto rojo y frío con cañones, casquetes polares y violentas tormentas de arena."),
@@ -2668,7 +2687,7 @@ def build_structures():
             "structures": [{"structure": rl(f"mars/{s}"), "weight": 1} for s in structs],
             "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt}})
 
-    # meteoritos: 3 variantes (titanio, uranio, torio en el núcleo); bastantes pero sin exagerar
+    # meteoritos: 3 variantes (titanio, uranio, fluorita en el núcleo); bastantes pero sin exagerar
     # (los meteoritos son un cráter desde 0.7.46: worldgen/MeteoriteCraterFeature; sus plantillas se siguen usando)
     # restos viejos: poco comunes, un poco más hundidos
     for n in ["old_structure_1", "old_structure_2", "old_structure_3"]:
@@ -2687,8 +2706,8 @@ def build_structures():
         "rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": [
             entry("minecraft:raw_iron", 20, 2, 6), entry("minecraft:raw_copper", 20, 2, 8),
             entry("create:raw_zinc", 15, 2, 6), entry("minecraft:raw_gold", 8, 1, 4),
-            entry("rocketnautics:raw_titanium", 10, 1, 4), entry("createnuclear:raw_lead", 8, 1, 4),
-            entry("createnuclear:raw_uranium", 3, 1, 2), entry("createnuclear:raw_thorium", 3, 1, 2)]}]})
+            entry("rocketnautics:raw_titanium", 10, 1, 4), entry("tfmg:raw_lead", 8, 1, 4),
+            entry("sta:raw_uranium", 3, 1, 2), entry("sta:raw_fluorite", 3, 1, 2)]}]})
     # Estructura 3 (estación de oxígeno): cubetas vacías, lingotes de hierro, algo de cobre y tuberías de cobre
     data("loot_table/chests/mars_old_structure_3", {"type": "minecraft:chest", "pools": [{
         "rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "entries": [
@@ -2697,7 +2716,7 @@ def build_structures():
 
 
 # --- Minerales abundantes por planeta (0.7.28, idea de un amigo del usuario) ---------------------------------------
-# Cada planeta es "el sitio" de ciertos minerales de Create, Create Nuclear y Cosmonautics. Es contenido de final de
+# Cada planeta es "el sitio" de ciertos minerales de Create, Split the Atom, TFMG y Cosmonautics. Es contenido de final de
 # juego, así que las cantidades son altas a propósito (el usuario lo pidió así).
 def rich_ore(planet, name, targets, size, count, lo, hi, shape="minecraft:uniform", discard=0.0):
     """targets: lista de (bloque, tag de piedra que reemplaza)."""
@@ -4908,7 +4927,7 @@ def build_methane_engine():
     data("recipe/methane_thruster_mount", {
         "type": "minecraft:crafting_shaped", "category": "misc",
         "key": {"A": {"tag": "c:plates/titanium_alloy"}, "P": {"item": "create:fluid_pipe"},
-                "L": {"item": rl("lead_sheet")}, "M": {"item": "rocketnautics:thruster_mount"},
+                "L": {"tag": "c:plates/lead"}, "M": {"item": "rocketnautics:thruster_mount"},
                 "N": {"item": "rocketnautics:titanium_nozzle"}},
         "pattern": ["APA", "LML", "ANA"],
         "result": {"id": rl("methane_thruster_mount"), "count": 1}})
@@ -5604,7 +5623,7 @@ Inertial Dampener and the Methane Thruster Mount.
 [[dependencies.{NS}]]
 modId="neoforge"
 type="required"
-versionRange="[21.1.1,)"
+versionRange="[21.1.252,)"
 ordering="NONE"
 side="BOTH"
 
@@ -5636,11 +5655,18 @@ versionRange="[2.0.3,)"
 ordering="AFTER"
 side="BOTH"
 
-# Obligatorio desde 0.7.2: minerales de Venus, láminas de plomo y protección contra la radiación de la Hazard Armor
+# Fork: Venus ores, Mars loot and the Hazard Armor's protection come from Split the Atom and TFMG
 [[dependencies.{NS}]]
-modId="createnuclear"
+modId="sta"
 type="required"
-versionRange="[2.0,)"
+versionRange="[0.7,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.{NS}]]
+modId="tfmg"
+type="required"
+versionRange="[1.3,)"
 ordering="AFTER"
 side="BOTH"
 
@@ -5815,12 +5841,12 @@ def build_space_transporter():
     LANG_ES[f"block.{NS}.{name}"] = "Transportador espacial"
     m = f"message.{NS}."
     for key, en, es in [
-            ("transporter_summary", "Space transporter: charge %s%%, nitrogen %s/%s mB",
-             "Transportador espacial: carga %s%%, nitrógeno %s/%s mB"),
+            ("transporter_summary", "Space transporter: charge %s%%, coolant %s/%s mB",
+             "Transportador espacial: carga %s%%, refrigerante %s/%s mB"),
             ("transporter_ready", "Ready: use the navigation console map", "Listo: usa el mapa de la consola de navegación"),
             ("transporter_not_ready", "Space transporter not ready: %s", "El transportador espacial no está listo: %s"),
             ("transporter_arrived", "In orbit at %s km", "En órbita a %s km"),
-            ("transporter_failed", "The transport failed; the nitrogen was returned", "El transporte falló; se devolvió el nitrógeno"),
+            ("transporter_failed", "The transport failed; the coolant was returned", "El transporte falló; se devolvió el refrigerante"),
             ("transporter_descending", "Going down to %s...", "Bajando a %s..."),
             ("transporter_none", "No space transporter on this ship", "No hay transportador espacial en esta nave")]:
         LANG_EN[m + key] = en
@@ -6091,6 +6117,7 @@ if __name__ == "__main__":
     build_oxygen_distributor()  # 1.0.5
     build_rock_families()  # 1.0.5: rocas de Marte e Ignis
     build_oxylite()  # 1.0.5
+    build_liquid_nitrogen()  # fork
     build_warp()
     build_advancements()
     build_structures()
